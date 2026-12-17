@@ -105,6 +105,7 @@ place per project:
 | `./NOW.md`, committed | private repos and teams: everyone sees the state | it shows up in diffs and PRs |
 | `./NOW.md`, listed in `.git/info/exclude` | public repos, working alone | no backup: it's gone if you delete the clone |
 | a private repo, for example `~/notes/<project>/NOW.md` | public repos and many projects: one place, backed up | you commit and push it yourself; nowfile has no sync tool |
+| any synced folder, for example `~/Dropbox/nowfile/<project>/NOW.md`, or S3 mounted or synced with rclone | no git: your own tool does the backup | it must be a local file path, so S3 without a mount or sync won't work; two computers editing at once can conflict |
 
 With `./NOW.md`, `/orient` finds the file even without the hooks, but you'd
 lose the Stop hook and the after-compact reload, so set them up anyway.
