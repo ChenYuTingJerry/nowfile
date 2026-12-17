@@ -1,0 +1,61 @@
+---
+name: orient
+description: Load the project's current state from its NOW.md and report it in a few bullets, checked against the repo. Use at the start of a session, after /clear or compaction, or when the user asks where things stand.
+---
+# Orient: get back on track from NOW.md
+
+NOW.md is a short file that says where the work stands: the current task,
+the next step, what waits on the user, and pointers to details. Your job is
+to read it, check it against reality, and report. Don't start any work.
+
+## 1. Find NOW.md
+
+Use the first one that exists:
+
+1. A path given as the argument to this skill.
+2. The path in the `nowfile:` line that the SessionStart hook printed.
+3. A `NOW.md` path named in the project's CLAUDE.md or AGENTS.md.
+4. `./NOW.md` in the project root.
+
+If two sources name different paths, use the first one in this list and report the
+mismatch. If none exists, say so and offer to create one from the nowfile template.
+Don't guess the state from memory or old notes.
+
+## 2. Read it, then check it
+
+Read the whole file. Then check the claims that are cheap to check:
+
+- If it names a branch, commit or PR: `git status -sb`, `git log --oneline -5`.
+- If it says a file exists or a step is done, look for it.
+- Compare the "Last updated" date with the latest commit and file changes.
+  NOW.md newer than the last commit is normal. A commit or a changed file
+  newer than NOW.md is a sign that NOW.md may be stale: say so.
+
+NOW.md can be stale. When the repo disagrees with it, the repo wins, and
+you report the mismatch. Don't fix NOW.md yet: the user decides.
+
+## 3. Report
+
+In the user's language, at most 8 bullets (the closing question doesn't count):
+
+- Current task (one line)
+- Next step (the first concrete action)
+- Waiting on the user (decisions only they can make)
+- Mismatches found in step 2, if any
+- Where the details are (one or two pointers)
+
+Then ask whether to go ahead with the next step. Follow the user's own
+pace rules from CLAUDE.md or AGENTS.md (for example, one issue per day).
+
+## 4. For the rest of the session
+
+Once the user says to go ahead, you own NOW.md for this session. If
+NOW.md says another session owns it, don't edit it: tell the user what
+changed, so the owner can update it.
+
+- Update it as soon as the state changes: a decision, a finished step, a new
+  blocker, a new next step. Don't wait for the end of the session.
+- Rewrite it, don't append. Keep it under about 100 lines. Use pointers to
+  issues, PRs and files, not copies.
+- Only write what you checked. Mark guesses as UNVERIFIED.
+- Update the "Last updated" line each time.

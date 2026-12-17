@@ -1,0 +1,39 @@
+# NOW: <project name>
+
+Last updated: YYYY-MM-DD HH:MM (<which session or tool>). Rewrite this file, never append.
+
+<!--
+Rules (delete this comment when you like):
+- Pointers, not copies. Link to issues, PRs, files and notes; don't paste them.
+- Rewrite, don't append. Old state goes away; git history keeps it.
+- Under about 100 lines. If it grows, move details into a linked file.
+- Update it when the state changes: a decision, a finished step, a new
+  blocker, a new next step. Not only at the end of a session.
+- Only facts you checked. Mark guesses as UNVERIFIED.
+-->
+
+## Current task
+
+One or two lines: what is being worked on right now.
+
+## Next step
+
+1. The first concrete action, small enough to start right away.
+2. ...
+
+## Waiting on <user>
+
+- Decisions or actions only the user can take (with the options, if known).
+
+## Decided
+
+- Short decisions with dates, so nobody re-opens them. Details: <pointer>.
+
+## Loose ends
+
+- Things noticed but not part of the current task. Each one names where it
+  belongs (an issue, a note, another project).
+
+## Where things are
+
+- <file or link>: what it holds

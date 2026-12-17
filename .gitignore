@@ -1,0 +1,9 @@
+# Local Claude Code settings: they hold your own hook paths
+.claude/settings.local.json
+
+# Python
+__pycache__/
+*.pyc
+
+# macOS
+.DS_Store
