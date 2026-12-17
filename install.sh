@@ -1,9 +1,11 @@
 #!/bin/bash
 # nowfile install (plain files + symlinks).
 #
-#   ./install.sh                          link the skills into ~/.claude/skills
-#   ./install.sh --hooks <NOW.md path>    also print the hook config to add to a
-#                                         project's .claude/settings.local.json
+#   ./install.sh                                   link the skills into ~/.claude/skills
+#   ./install.sh --hooks <NOW.md path> <project>   also add the hooks to that project's
+#                                                  .claude/settings.local.json (backup
+#                                                  first, other settings kept)
+#   ./install.sh --hooks <NOW.md path>             only print the hook config
 #
 # It changes nothing else. Remove with: rm ~/.claude/skills/orient
 
@@ -25,6 +27,10 @@ done
 
 if [ "${1:-}" = "--hooks" ]; then
   now="${2:?give the NOW.md path}"
+  if [ -n "${3:-}" ]; then
+    python3 "$ROOT/tools/add_hooks.py" "$now" "$3"
+    exit $?
+  fi
   cat <<EOF
 
 Add this to the project's .claude/settings.local.json under "hooks"
@@ -34,5 +40,7 @@ Add this to the project's .claude/settings.local.json under "hooks"
     {"type": "command", "command": "python3 \"$ROOT/hooks/session_start.py\" \"$now\"", "timeout": 10}]}],
   "Stop": [{"hooks": [
     {"type": "command", "command": "python3 \"$ROOT/hooks/stop_check.py\" \"$now\"", "timeout": 10}]}]
+
+Or let install.sh add it for you:  $0 --hooks "$now" <project folder>
 EOF
 fi

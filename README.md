@@ -25,6 +25,7 @@ the next shift.
 | `hooks/session_start.py` | SessionStart: puts one line into Claude's context that points at NOW.md (not the whole file). After a compact, it asks Claude to read NOW.md quietly and keep working |
 | `hooks/stop_check.py` | Stop: if files changed after the last NOW.md update, asks Claude to update NOW.md before the turn ends. Once per new work |
 | `rules/now-rule.md` | optional: the same update rule for CLAUDE.md / AGENTS.md, for sessions that skip `/orient` |
+| `tools/add_hooks.py` | adds the hooks to a project's `.claude/settings.local.json` (used by `install.sh --hooks`) |
 | `DATA_CONTRACT.md` | what belongs to this repo and what belongs to you |
 | `tests/` | unit tests for the hooks, plus opt-in end-to-end tests with real Claude Code (Python's built-in `unittest`, nothing to install) |
 
@@ -77,12 +78,17 @@ Needs `python3` and `git`.
 
 ```bash
 git clone https://github.com/ChenYuTingJerry/nowfile ~/Project/nowfile
-~/Project/nowfile/install.sh --hooks /path/to/your/NOW.md
+~/Project/nowfile/install.sh --hooks /full/path/to/NOW.md /path/to/your/project
 ```
 
-This links `skills/orient` into `~/.claude/skills/` and prints the hook
-config. Paste that into the project's `.claude/settings.local.json`. Then
-open a new session and run `/orient`: it offers to create NOW.md from
+This links `skills/orient` into `~/.claude/skills/` and adds the two hooks
+to the project's `.claude/settings.local.json`. It makes a backup first
+(in `~/.cache/nowfile/backups/`), keeps your other settings, and running it
+again only updates the path. Run the second line once per project. To paste
+the config yourself instead, leave out the project folder: then it only
+prints it.
+
+Then open a new session and run `/orient`: it offers to create NOW.md from
 `skills/orient/NOW.template.md`. You don't need to add anything to CLAUDE.md, because
 `/orient` brings the update rule with it. If you often skip `/orient`, add
 the rule from `rules/now-rule.md` to the project's CLAUDE.md as well.
@@ -100,8 +106,9 @@ place per project:
 | `./NOW.md`, listed in `.git/info/exclude` | public repos, working alone | no backup: it's gone if you delete the clone |
 | a private repo, for example `~/notes/<project>/NOW.md` | public repos and many projects: one place, backed up | you commit and push it yourself; nowfile has no sync tool |
 
-With `./NOW.md`, `/orient` finds the file even without the hooks. For the
-other places, pass the full path to `install.sh --hooks`. More in
+With `./NOW.md`, `/orient` finds the file even without the hooks, but you'd
+lose the Stop hook and the after-compact reload, so set them up anyway.
+Pass the full path to `install.sh --hooks`. More in
 `DATA_CONTRACT.md`.
 
 ## Status

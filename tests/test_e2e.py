@@ -11,8 +11,9 @@ cents of tokens (about $0.01 per full run with Haiku). Run them with:
 Optional: NOWFILE_E2E_MODEL (default: haiku). The compact case isn't covered:
 there's no cheap way to trigger a compaction from a test.
 
-How it works: each test makes a temp project with a .claude/settings.local.json
-that wires both hooks to a temp NOW.md, then runs `claude -p` there with
+How it works: each test makes a temp project, lets tools/add_hooks.py (what
+`install.sh --hooks <NOW.md> <project>` runs) write its settings.local.json
+with both hooks wired to a temp NOW.md, then runs `claude -p` there with
 `--include-hook-events`, so Claude Code itself reports every hook it ran.
 `--setting-sources local` loads only that file, so your own user and project
 hooks don't run. Each run leaves a transcript under ~/.claude/projects/ and a
@@ -40,18 +41,11 @@ class EndToEndTest(unittest.TestCase):
         self.tmp = os.path.realpath(tempfile.mkdtemp(prefix="nowfile-e2e-"))
         self.proj = os.path.join(self.tmp, "proj")
         self.now_path = os.path.join(self.tmp, "NOW.md")
-        os.makedirs(os.path.join(self.proj, ".claude"))
+        os.makedirs(self.proj)
         subprocess.run(["git", "init", "-q", self.proj], check=True)
-        hook = lambda name: (f'python3 "{os.path.join(REPO, "hooks", name)}" '
-                             f'"{self.now_path}"')
-        settings = {"hooks": {
-            "SessionStart": [{"matcher": "startup|resume|clear|compact", "hooks": [
-                {"type": "command", "command": hook("session_start.py"), "timeout": 10}]}],
-            "Stop": [{"hooks": [
-                {"type": "command", "command": hook("stop_check.py"), "timeout": 10}]}],
-        }}
-        with open(os.path.join(self.proj, ".claude", "settings.local.json"), "w") as f:
-            json.dump(settings, f)
+        # Set the project up the way a user would: install.sh writes the hooks.
+        subprocess.run(["python3", os.path.join(REPO, "tools", "add_hooks.py"),
+                        self.now_path, self.proj], check=True, capture_output=True)
         self.session_ids = []
 
     def tearDown(self):

@@ -6,7 +6,7 @@ your data.
 
 ## System layer (this repo, safe to update)
 
-Everything in this repo: `skills/`, `hooks/`, `rules/`,
+Everything in this repo: `skills/`, `hooks/`, `tools/`, `rules/`,
 `install.sh` and the docs. An update may replace any of these. Don't keep
 your own changes here; if you need a change, copy the file into your user
 layer or send a pull request.
@@ -18,8 +18,17 @@ layer or send a pull request.
   rule you pasted into your CLAUDE.md / AGENTS.md.
 - Anything else you write: notes, inboxes, a private data repo.
 
-nowfile never writes to the user layer by itself. `install.sh` only creates
-symlinks in `~/.claude/skills/` and prints config for you to paste.
+An update of nowfile never touches the user layer. nowfile writes to it
+only when you run a command that asks for it:
+
+- `install.sh` creates symlinks in `~/.claude/skills/`.
+- `install.sh --hooks <NOW.md> <project>` adds the two hooks to that
+  project's `.claude/settings.local.json`. It makes a backup first (in `~/.cache/nowfile/backups/`), keeps
+  every other setting, and changes nothing if the file isn't valid JSON.
+  Without `<project>`, it only prints the config for you to paste.
+
+The hooks never write NOW.md themselves. Claude writes it, in your session,
+when `/orient` or the Stop hook asks it to.
 
 ## Where to keep the user layer
 
