@@ -49,8 +49,10 @@ flowchart TD
     P --> W[You work]
     Y --> W
     W --> S["Stop hook: NOW.md older<br/>than the changes?"]
+    S -- "no, or asked before" --> Z["Stays quiet"]
     S -- "yes, once" --> U["Claude updates NOW.md"]
-    U -. next session .-> A
+    U --> N["NOW.md, where you keep it<br/>repo, private repo<br/>or synced folder"]
+    N -. next session .-> A
 ```
 
 You don't see the SessionStart line: it goes only into Claude's context.
