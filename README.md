@@ -11,6 +11,11 @@ two hooks and one skill around it.
 This is state handoff, not memory. It's like the note a person leaves for
 the next shift.
 
+> **Supported: Claude Code only, for now.** The hooks use Claude Code's hook
+> format, and the install links the skill into `~/.claude/skills/`. NOW.md
+> itself is plain Markdown, so you can point any tool at it by hand, but
+> other tools (Codex, Grok Build and others) aren't supported or tested yet.
+
 ## What's in it
 
 | path | what it does |
@@ -82,14 +87,29 @@ open a new session and run `/orient`: it offers to create NOW.md from
 `/orient` brings the update rule with it. If you often skip `/orient`, add
 the rule from `rules/now-rule.md` to the project's CLAUDE.md as well.
 
-Your NOW.md can live anywhere. If the project repo is public, keep it out
-of that repo: a private data repo works well (see `DATA_CONTRACT.md`).
+## Where to keep NOW.md
+
+nowfile doesn't care where NOW.md lives. The hooks take its path as an
+argument, and `/orient` looks in this order: a path you give it, the hook
+line, a path named in CLAUDE.md or AGENTS.md, then `./NOW.md`. Pick one
+place per project:
+
+| where | good for | watch out |
+|---|---|---|
+| `./NOW.md`, committed | private repos and teams: everyone sees the state | it shows up in diffs and PRs |
+| `./NOW.md`, listed in `.git/info/exclude` | public repos, working alone | no backup: it's gone if you delete the clone |
+| a private repo, for example `~/notes/<project>/NOW.md` | public repos and many projects: one place, backed up | you commit and push it yourself; nowfile has no sync tool |
+
+With `./NOW.md`, `/orient` finds the file even without the hooks. For the
+other places, pass the full path to `install.sh --hooks`. More in
+`DATA_CONTRACT.md`.
 
 ## Status
 
-Early. Tested in real sessions on one project, and set up on four more,
-all with Claude Code on macOS. Not tested yet: other tools (Codex, Grok
-Build and others that read `~/.agents/skills`), Linux, Windows.
+Early. Claude Code only. Tested in real sessions on two projects, and set
+up on three more, all on macOS. Not supported yet: other tools (Codex, Grok
+Build and others that read `~/.agents/skills`). Not tested yet: Linux,
+Windows.
 
 Both hooks have unit tests. Run them from the repo root:
 
