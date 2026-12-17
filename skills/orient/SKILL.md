@@ -1,6 +1,6 @@
 ---
 name: orient
-description: Load the project's current state from its NOW.md and report it in a few bullets, checked against the repo. Use at the start of a session, after /clear or compaction, or when the user asks where things stand.
+description: Load the project's current state from its NOW.md and report it in a few bullets, checked against the repo. Use when the user runs /orient or asks where things stand ("where are we?", "what's next?"). Don't run it on your own at the start of a session or after /clear. After a compaction, read NOW.md quietly instead of running this.
 ---
 # Orient: get back on track from NOW.md
 
