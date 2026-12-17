@@ -6,7 +6,7 @@ your data.
 
 ## System layer (this repo, safe to update)
 
-Everything in this repo: `templates/`, `skills/`, `hooks/`, `rules/`,
+Everything in this repo: `skills/`, `hooks/`, `rules/`,
 `install.sh` and the docs. An update may replace any of these. Don't keep
 your own changes here; if you need a change, copy the file into your user
 layer or send a pull request.

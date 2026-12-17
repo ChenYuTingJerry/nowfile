@@ -72,7 +72,13 @@ def main():
         clean_old_state()
 
     if not os.path.isfile(now_path):
-        print(f"nowfile: NOW.md not found at {now_path}. Create it from the template.")
+        template = os.path.normpath(os.path.join(
+            os.path.dirname(os.path.abspath(__file__)),
+            "..", "skills", "orient", "NOW.template.md"))
+        print(
+            f"nowfile: NOW.md not found at {now_path}. Run /orient to create it "
+            f"from the template at {template}."
+        )
         return
     print(
         f"nowfile: current state for this project is in {now_path} "

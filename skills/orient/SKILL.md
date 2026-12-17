@@ -18,7 +18,10 @@ Use the first one that exists:
 4. `./NOW.md` in the project root.
 
 If two sources name different paths, use the first one in this list and report the
-mismatch. If none exists, say so and offer to create one from the nowfile template.
+mismatch. If none exists, say so and offer to create one by copying
+`NOW.template.md`, which sits next to this SKILL.md, to the path you found
+(for example the path in the hook line). Copy it as it is: don't use another
+project's NOW.md as the model, and don't fill it in on a guess.
 Don't guess the state from memory or old notes.
 
 ## 2. Read it, then check it

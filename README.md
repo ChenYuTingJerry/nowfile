@@ -15,7 +15,7 @@ the next shift.
 
 | path | what it does |
 |---|---|
-| `templates/NOW.md` | the file format: current task, next step, waiting on you, decided, loose ends, where things are |
+| `skills/orient/NOW.template.md` | the file format: current task, next step, waiting on you, decided, loose ends, where things are |
 | `skills/orient/` | `/orient`: find NOW.md, check it against the repo, report in 8 bullets or less, then keep NOW.md updated for the rest of the session |
 | `hooks/session_start.py` | SessionStart: prints one line that points at NOW.md (not the whole file) |
 | `hooks/stop_check.py` | Stop: if files changed after the last NOW.md update, shows a warning. Never blocks |
@@ -68,7 +68,7 @@ git clone https://github.com/ChenYuTingJerry/nowfile ~/Project/nowfile
 This links `skills/orient` into `~/.claude/skills/` and prints the hook
 config. Paste that into the project's `.claude/settings.local.json`. Then
 open a new session and run `/orient`: it offers to create NOW.md from
-`templates/NOW.md`. You don't need to add anything to CLAUDE.md, because
+`skills/orient/NOW.template.md`. You don't need to add anything to CLAUDE.md, because
 `/orient` brings the update rule with it. If you often skip `/orient`, add
 the rule from `rules/now-rule.md` to the project's CLAUDE.md as well.
 
