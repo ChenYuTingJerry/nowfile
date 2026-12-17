@@ -62,3 +62,8 @@ changed, so the owner can update it.
   issues, PRs and files, not copies.
 - Only write what you checked. Mark guesses as UNVERIFIED.
 - Update the "Last updated" line each time.
+
+The nowfile hooks help with this. After a compact, the SessionStart line asks
+you to read NOW.md again without a report: do that, and you still own it. At
+the end of a turn with work in it, the Stop hook may ask you to update
+NOW.md: do it if the state moved, otherwise leave the file and stop.

@@ -1,16 +1,22 @@
 #!/usr/bin/env python3
-"""Stop hook: warn when work happened but NOW.md wasn't updated after it.
+"""Stop hook: ask Claude to update NOW.md when work happened after it.
 
 Usage (in a hook config):  python3 stop_check.py /path/to/NOW.md
 
 "Work" means a file-changing tool call (Edit, Write, MultiEdit,
 NotebookEdit) on a file other than NOW.md, or a new git commit since the
-session started (recorded by session_start.py). If NOW.md was modified
-after the last such change, nothing is shown. Pure question-and-answer
-turns never warn.
+session started (recorded by session_start.py). Edits made by shell
+commands (sed -i, heredocs) aren't seen.
 
-It only warns: it prints {"systemMessage": ...} for the user and exits 0.
-It never blocks Claude from stopping.
+When the latest work is newer than NOW.md, the hook returns
+{"decision": "block", "reason": ...}. Claude Code then shows the reason to
+Claude, which gets one more step to update NOW.md (or to leave it, if the
+state didn't move) before the turn ends. It asks only once per new work:
+  - not again for the same work (the time is saved in the session state),
+  - not while Claude is already in that extra step (stop_hook_active),
+  - not when NOW.md doesn't exist yet (/orient creates it).
+Every error ends in exit 0 with no output: a reminder must never break a
+session.
 """
 
 import json
@@ -62,21 +68,42 @@ def last_edit_time(transcript, now_path):
     return last
 
 
-def new_commit_time(cwd, session_id):
+def new_commit_time(cwd, start_head):
     """Commit time of HEAD if HEAD moved since the session started."""
+    if not start_head:
+        return None
     try:
-        with open(os.path.join(STATE_DIR, f"{session_id}.json")) as f:
-            start_head = json.load(f).get("head")
         out = subprocess.run(
             ["git", "-C", cwd, "log", "-1", "--format=%H %ct"],
             capture_output=True, text=True, timeout=5,
         )
         head, ct = out.stdout.split()
-        if start_head and head != start_head:
+        if head != start_head:
             return float(ct)
     except Exception:
         pass
     return None
+
+
+def state_path(session_id):
+    return os.path.join(STATE_DIR, f"{session_id}.json")
+
+
+def load_state(session_id):
+    try:
+        with open(state_path(session_id)) as f:
+            return json.load(f)
+    except Exception:
+        return {}
+
+
+def save_state(session_id, state):
+    try:
+        os.makedirs(STATE_DIR, exist_ok=True)
+        with open(state_path(session_id), "w") as f:
+            json.dump(state, f)
+    except OSError:
+        pass
 
 
 def main():
@@ -87,25 +114,39 @@ def main():
         data = json.load(sys.stdin)
     except Exception:
         return
+    if data.get("stop_hook_active"):
+        return  # Claude is already in the extra step we asked for
+    if not os.path.isfile(now_path):
+        return  # no NOW.md yet: /orient offers to create it
     cwd = data.get("cwd") or os.getcwd()
+    session_id = data.get("session_id") or ""
+    state = load_state(session_id) if session_id else {}
 
     times = [t for t in (
         last_edit_time(data.get("transcript_path", ""), now_path),
-        new_commit_time(cwd, data.get("session_id", "")),
+        new_commit_time(cwd, state.get("head")),
     ) if t]
     if not times:
         return  # no work this session, nothing to say
     work_at = max(times)
 
-    now_mtime = os.path.getmtime(now_path) if os.path.isfile(now_path) else 0
-    if now_mtime >= work_at:
-        return
+    if os.path.getmtime(now_path) >= work_at:
+        return  # NOW.md is newer than the work
+    if state.get("asked_for", 0) >= work_at:
+        return  # already asked about this work
+    if session_id:
+        state["asked_for"] = work_at
+        save_state(session_id, state)
     print(json.dumps({
-        "systemMessage": (
-            f"nowfile: files changed after the last NOW.md update. "
-            f"If the state moved (decision, finished step, next step), "
-            f"update {now_path}."
-        )
+        "decision": "block",
+        "reason": (
+            f"nowfile: files changed after the last NOW.md update ({now_path}). "
+            "If the state moved (a decision, a finished step, a new blocker or "
+            "next step), update NOW.md now: rewrite it, keep it short, and set "
+            "\"Last updated\". If another session owns NOW.md, don't edit it; "
+            "tell the user what changed instead. If the state didn't move, "
+            "leave NOW.md as it is and end your turn without comment."
+        ),
     }))
 
 
@@ -113,5 +154,5 @@ if __name__ == "__main__":
     try:
         main()
     except Exception:
-        pass  # a warning hook must never break a session
+        pass  # a reminder hook must never break a session
     sys.exit(0)

@@ -17,10 +17,11 @@ the next shift.
 |---|---|
 | `skills/orient/NOW.template.md` | the file format: current task, next step, waiting on you, decided, loose ends, where things are |
 | `skills/orient/` | `/orient`: find NOW.md, check it against the repo, report in 8 bullets or less, then keep NOW.md updated for the rest of the session |
-| `hooks/session_start.py` | SessionStart: prints one line that points at NOW.md (not the whole file) |
-| `hooks/stop_check.py` | Stop: if files changed after the last NOW.md update, shows a warning. Never blocks |
+| `hooks/session_start.py` | SessionStart: puts one line into Claude's context that points at NOW.md (not the whole file). After a compact, it asks Claude to read NOW.md quietly and keep working |
+| `hooks/stop_check.py` | Stop: if files changed after the last NOW.md update, asks Claude to update NOW.md before the turn ends. Once per new work |
 | `rules/now-rule.md` | optional: the same update rule for CLAUDE.md / AGENTS.md, for sessions that skip `/orient` |
 | `DATA_CONTRACT.md` | what belongs to this repo and what belongs to you |
+| `tests/` | unit tests for the hooks, plus opt-in end-to-end tests with real Claude Code (Python's built-in `unittest`, nothing to install) |
 
 ## How a session uses it
 
@@ -29,7 +30,10 @@ flowchart TD
     A[New session] --> H
     B["Run /clear"] --> H
     C[Auto compact] --> H
-    H["SessionStart hook<br/>prints one line"] --> O["You run /orient"]
+    H["SessionStart hook<br/>adds one line for Claude"] --> K{"After compact?"}
+    K -- yes --> Q["Claude reads NOW.md<br/>quietly, keeps working"]
+    Q --> W
+    K -- no --> O["You run /orient"]
     O --> F{"NOW.md exists?"}
     F -- yes --> R["Read it and check it<br/>against the repo"]
     R --> P["Report in 8 bullets<br/>or less"]
@@ -38,15 +42,21 @@ flowchart TD
     E --> Y["You ask the session to check<br/>the project and fill it in"]
     P --> W[You work]
     Y --> W
-    W --> S["Stop hook warns if NOW.md<br/>is older than your changes"]
-    S --> U[Update NOW.md]
+    W --> S["Stop hook: NOW.md older<br/>than the changes?"]
+    S -- "yes, once" --> U["Claude updates NOW.md"]
     U -. next session .-> A
 ```
+
+You don't see the SessionStart line: it goes only into Claude's context.
+After a new session or `/clear`, Claude waits for you, so quick questions
+stay quick. Run `/orient` when you want the state loaded. After a compact,
+you were mid-task, so Claude reads NOW.md by itself, without a report.
 
 `/orient` reads, checks and reports, and it doesn't write a first version
 on a guess. For a new project, ask the session to check the project and
 fill NOW.md in. After you say go ahead, the session keeps NOW.md updated
-whenever the state changes.
+whenever the state changes. If it forgets, the Stop hook asks it once, at
+the end of the turn where the work happened.
 
 ## Rules of NOW.md
 
@@ -81,9 +91,28 @@ Early. Tested in real sessions on one project, and set up on four more,
 all with Claude Code on macOS. Not tested yet: other tools (Codex, Grok
 Build and others that read `~/.agents/skills`), Linux, Windows.
 
+Both hooks have unit tests. Run them from the repo root:
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+End-to-end tests check that Claude Code itself runs both hooks and that
+the SessionStart line reaches Claude. They're opt-in, because they need the
+`claude` CLI, your login and about $0.01 of tokens per run:
+
+```bash
+NOWFILE_E2E=1 python3 -m unittest tests.test_e2e -v
+```
+
+The Stop hook only sees edits made with the Edit, Write,
+MultiEdit and NotebookEdit tools, plus new commits. A file changed by a shell
+command (for example `sed -i`) doesn't count.
+
 ## Not included on purpose
 
 - No database, no server, no vector search. Plain Markdown files.
 - No automatic summary of the transcript. The session writes NOW.md
   itself, while it still knows what matters.
-- No blocking hooks. The Stop hook only warns.
+- No hook stops your work. The Stop hook can ask Claude for one more step
+  to update NOW.md, once per new work, and never while NOW.md doesn't exist.

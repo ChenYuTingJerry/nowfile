@@ -3,9 +3,17 @@
 
 Usage (in a hook config):  python3 session_start.py /path/to/NOW.md
 
-It also records the git HEAD at session start, so the Stop hook can tell
-whether commits were made in this session. It never blocks a session:
-every error ends in exit 0.
+The line goes into Claude's context, not onto the user's screen. What it
+asks for depends on how the session started (the "source" field):
+  - startup, resume, clear: load NOW.md only when the user runs /orient
+    or asks where things stand, so quick questions stay quick.
+  - compact: the session was mid-task, so read NOW.md now, quietly (no
+    report, no question), and keep working.
+
+It also records the git HEAD at the first start of a session, so the Stop
+hook can tell whether commits were made in this session. A compact or
+resume keeps the same session id, and the HEAD saved earlier is kept.
+It never blocks a session: every error ends in exit 0.
 """
 
 import json
@@ -67,8 +75,12 @@ def main():
 
     if session_id:
         os.makedirs(STATE_DIR, exist_ok=True)
-        with open(os.path.join(STATE_DIR, f"{session_id}.json"), "w") as f:
-            json.dump({"started": time.time(), "head": git_head(cwd)}, f)
+        state_file = os.path.join(STATE_DIR, f"{session_id}.json")
+        if os.path.isfile(state_file):
+            os.utime(state_file)  # same session (compact, resume): keep its HEAD
+        else:
+            with open(state_file, "w") as f:
+                json.dump({"started": time.time(), "head": git_head(cwd)}, f)
         clean_old_state()
 
     if not os.path.isfile(now_path):
@@ -80,9 +92,18 @@ def main():
             f"from the template at {template}."
         )
         return
+    if data.get("source") == "compact":
+        print(
+            f"nowfile: the context was just compacted. This project's state is in "
+            f"{now_path} (last updated {last_updated(now_path)}). Read it now, "
+            f"without a report or a question, and keep working. Keep it updated "
+            f"as the state changes."
+        )
+        return
     print(
         f"nowfile: current state for this project is in {now_path} "
-        f"(last updated {last_updated(now_path)}). Run /orient to load it."
+        f"(last updated {last_updated(now_path)}). Load it only when the user "
+        f"runs /orient or asks where things stand."
     )
 
 
