@@ -142,9 +142,10 @@ def main():
         "reason": (
             f"nowfile: files changed after the last NOW.md update ({now_path}). "
             "If the state moved (a decision, a finished step, a new blocker or "
-            "next step), update NOW.md now: rewrite it, keep it short, and set "
-            "\"Last updated\". If another session owns NOW.md, don't edit it; "
-            "tell the user what changed instead. If the state didn't move, "
+            "next step), update NOW.md now: read it again first, keep lines another "
+            "session wrote unless you checked they're done, rewrite it under about 100 "
+            "lines (if it doesn't fit, ask the user what to close first), and set "
+            "\"Last updated\". If the state didn't move, "
             "leave NOW.md as it is and end your turn without comment."
         ),
     }))

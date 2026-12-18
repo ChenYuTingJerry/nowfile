@@ -69,10 +69,13 @@ the end of the turn where the work happened.
 ## Rules of NOW.md
 
 - Pointers, not copies. Link to issues, PRs and files.
-- Rewrite, don't append. Git history keeps the old state.
-- Under about 100 lines, with a "Last updated" line.
+- Read it right before you write, decide what to change, then rewrite it.
+  Don't append: old state goes away; your backup or git history keeps it.
+- Under about 100 lines, with a "Last updated" line. If the new state
+  doesn't fit, ask the user what to finish or close first.
 - Update it when the state changes, not only at the end of a session.
-- One session owns it at a time. Other sessions send notes instead of editing it.
+- Any session may update it. Keep lines another session wrote, unless you
+  checked they're done.
 
 ## Install (Claude Code)
 
