@@ -10,7 +10,10 @@ and replace the path.
   (or run /orient) before you plan anything.
 - Update it as soon as the state changes: a decision, a finished step, a new
   blocker, a new next step. Don't wait for the end of the session.
-- Rewrite it, don't append. Keep it under about 100 lines. Use pointers to
+- Read it right before you write: other sessions may have changed it. Keep
+  their lines unless you checked they're done.
+- Rewrite it, don't append. Keep it under about 100 lines. If the new state
+  doesn't fit, ask the user what to finish or close first. Use pointers to
   issues, PRs and files, not copies.
 - Only write what you checked. Mark guesses as UNVERIFIED.
 ```

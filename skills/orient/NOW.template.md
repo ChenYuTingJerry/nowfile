@@ -5,8 +5,11 @@ Last updated: YYYY-MM-DD HH:MM (<which session or tool>). Rewrite this file, nev
 <!--
 Rules (delete this comment when you like):
 - Pointers, not copies. Link to issues, PRs, files and notes; don't paste them.
-- Rewrite, don't append. Old state goes away; git history keeps it.
-- Under about 100 lines. If it grows, move details into a linked file.
+- Rewrite, don't append. Old state goes away; your backup or git history keeps it.
+- Under about 100 lines. If it doesn't fit, ask the user what to finish or
+  close first, or move details into a linked file.
+- Any session may update it. Read it right before you write, and keep other
+  sessions' lines unless they're done.
 - Update it when the state changes: a decision, a finished step, a new
   blocker, a new next step. Not only at the end of a session.
 - Only facts you checked. Mark guesses as UNVERIFIED.

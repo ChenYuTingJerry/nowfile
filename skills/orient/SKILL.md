@@ -52,18 +52,23 @@ pace rules from CLAUDE.md or AGENTS.md (for example, one issue per day).
 
 ## 4. For the rest of the session
 
-Once the user says to go ahead, you own NOW.md for this session. If
-NOW.md says another session owns it, don't edit it: tell the user what
-changed, so the owner can update it.
+Once the user says to go ahead, you keep NOW.md up to date for this
+session. Other sessions may update it too: there is no owner.
 
 - Update it as soon as the state changes: a decision, a finished step, a new
   blocker, a new next step. Don't wait for the end of the session.
+- Read it right before you write, then decide what to change. Keep lines
+  another session wrote, unless you checked they're done or the user says
+  to drop them. If those lines change what you're doing, tell the user.
 - Rewrite it, don't append. Keep it under about 100 lines. Use pointers to
   issues, PRs and files, not copies.
+- If the new state doesn't fit, don't squeeze it in. Tell the user and ask
+  which items to finish or close first, or whether to move details into a
+  linked file.
 - Only write what you checked. Mark guesses as UNVERIFIED.
 - Update the "Last updated" line each time.
 
 The nowfile hooks help with this. After a compact, the SessionStart line asks
-you to read NOW.md again without a report: do that, and you still own it. At
+you to read NOW.md again without a report: do that, and keep updating it. At
 the end of a turn with work in it, the Stop hook may ask you to update
 NOW.md: do it if the state moved, otherwise leave the file and stop.
