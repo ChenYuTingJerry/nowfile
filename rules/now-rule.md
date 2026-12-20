@@ -15,5 +15,8 @@ and replace the path.
 - Rewrite it, don't append. Keep it under about 100 lines. If the new state
   doesn't fit, ask the user what to finish or close first. Use pointers to
   issues, PRs and files, not copies.
+- Give each decision a short reason and a link to the exact file or section
+  with the details (no link if there isn't one). Before you reopen a
+  decision, read what it links to.
 - Only write what you checked. Mark guesses as UNVERIFIED.
 ```

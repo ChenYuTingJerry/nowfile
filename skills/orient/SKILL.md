@@ -65,6 +65,10 @@ session. Other sessions may update it too: there is no owner.
 - If the new state doesn't fit, don't squeeze it in. Tell the user and ask
   which items to finish or close first, or whether to move details into a
   linked file.
+- When you write down a decision, add the reason in a few words and a link
+  to the exact file or section with the details, not a whole folder. If the
+  details aren't written anywhere, write the reason and skip the link.
+- Before you reopen a decision, read what it links to.
 - Only write what you checked. Mark guesses as UNVERIFIED.
 - Update the "Last updated" line each time.
 

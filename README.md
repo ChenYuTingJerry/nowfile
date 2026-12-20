@@ -69,6 +69,9 @@ the end of the turn where the work happened.
 ## Rules of NOW.md
 
 - Pointers, not copies. Link to issues, PRs and files.
+- Each decision gets a short reason and a link to the exact file or section
+  with the details. NOW.md isn't a memory: the full reasons live in your
+  ADRs or design notes.
 - Read it right before you write, decide what to change, then rewrite it.
   Don't append: old state goes away; your backup or git history keeps it.
 - Under about 100 lines, with a "Last updated" line. If the new state

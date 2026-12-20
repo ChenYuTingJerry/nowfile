@@ -12,6 +12,8 @@ Rules (delete this comment when you like):
   sessions' lines unless they're done.
 - Update it when the state changes: a decision, a finished step, a new
   blocker, a new next step. Not only at the end of a session.
+- Each decision gets a short reason and a link to the exact file or section,
+  if there is one.
 - Only facts you checked. Mark guesses as UNVERIFIED.
 -->
 
@@ -30,7 +32,7 @@ One or two lines: what is being worked on right now.
 
 ## Decided
 
-- Short decisions with dates, so nobody re-opens them. Details: <pointer>.
+- <date>: <decision>, because <short reason>. Details: <file or section>.
 
 ## Loose ends
 
