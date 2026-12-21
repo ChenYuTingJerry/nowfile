@@ -1,0 +1,65 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python3 -m unittest discover -s tests -v
+
+  # Real Claude Code runs the hooks and /orient. Needs one repo secret:
+  # CLAUDE_CODE_OAUTH_TOKEN (from `claude setup-token`) or ANTHROPIC_API_KEY.
+  # GitHub gives no secrets to pull requests from forks, so they skip this.
+  e2e:
+    needs: unit
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      HAS_LOGIN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' || secrets.ANTHROPIC_API_KEY != '' }}
+    steps:
+      - name: Say so when there is no login
+        if: env.HAS_LOGIN != 'true'
+        run: echo "::warning::e2e tests skipped, no Claude login in the repo secrets"
+      - uses: actions/checkout@v7
+        if: env.HAS_LOGIN == 'true'
+      - uses: actions/setup-python@v7
+        if: env.HAS_LOGIN == 'true'
+        with:
+          python-version: "3.12"
+      # Not pinned on purpose: a Claude Code release that breaks the hooks
+      # should show up here.
+      - name: Install Claude Code
+        if: env.HAS_LOGIN == 'true'
+        run: |
+          set -o pipefail
+          curl -fsSL https://claude.ai/install.sh | bash
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/bin/claude" --version
+      - name: Run the e2e tests
+        if: env.HAS_LOGIN == 'true'
+        env:
+          NOWFILE_E2E: "1"
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          # A secret that isn't set arrives as an empty string: drop it.
+          [ -n "$ANTHROPIC_API_KEY" ] || unset ANTHROPIC_API_KEY
+          [ -n "$CLAUDE_CODE_OAUTH_TOKEN" ] || unset CLAUDE_CODE_OAUTH_TOKEN
+          python3 -m unittest tests.test_e2e -v

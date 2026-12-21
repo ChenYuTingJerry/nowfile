@@ -133,13 +133,19 @@ Both hooks have unit tests. Run them from the repo root:
 python3 -m unittest discover -s tests -v
 ```
 
-End-to-end tests check that Claude Code itself runs both hooks and that
-the SessionStart line reaches Claude. They're opt-in, because they need the
-`claude` CLI, your login and about $0.01 of tokens per run:
+End-to-end tests check that Claude Code itself runs both hooks, that the
+SessionStart line reaches Claude, and that `/orient` reports NOW.md without
+changing it. They're opt-in, because they need the `claude` CLI, your login
+and a few cents of tokens per run:
 
 ```bash
 NOWFILE_E2E=1 python3 -m unittest tests.test_e2e -v
 ```
+
+GitHub Actions runs both on every push to `main` and every pull request
+(`.github/workflows/tests.yml`). The end-to-end job needs a repo secret,
+`CLAUDE_CODE_OAUTH_TOKEN` (from `claude setup-token`) or `ANTHROPIC_API_KEY`.
+Without one, as in pull requests from forks, it's skipped with a warning.
 
 The Stop hook only sees edits made with the Edit, Write,
 MultiEdit and NotebookEdit tools, plus new commits. A file changed by a shell
