@@ -146,7 +146,8 @@ def main():
             "session wrote unless you checked they're done, rewrite it under about 100 "
             "lines (if it doesn't fit, ask the user what to close first), give each new "
             "decision a short reason and a link to the details if there are any, and set "
-            "\"Last updated\". If the state didn't move, "
+            "\"Last updated\" to the time, the session and what moved in a few words. "
+            "If the state didn't move, "
             "leave NOW.md as it is and end your turn without comment."
         ),
     }))

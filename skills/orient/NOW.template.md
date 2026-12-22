@@ -1,6 +1,6 @@
 # NOW: <project name>
 
-Last updated: YYYY-MM-DD HH:MM (<which session or tool>). Rewrite this file, never append.
+Last updated: YYYY-MM-DD HH:MM (<which session or tool>), <what moved, in a few words>. Rewrite this file, never append.
 
 <!--
 Rules (delete this comment when you like):
@@ -12,6 +12,8 @@ Rules (delete this comment when you like):
   sessions' lines unless they're done.
 - Update it when the state changes: a decision, a finished step, a new
   blocker, a new next step. Not only at the end of a session.
+- "Last updated" says when, who and what moved, on one line. It can become the
+  commit message of your backup.
 - Each decision gets a short reason and a link to the exact file or section,
   if there is one.
 - Only facts you checked. Mark guesses as UNVERIFIED.

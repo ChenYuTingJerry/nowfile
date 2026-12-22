@@ -70,7 +70,9 @@ session. Other sessions may update it too: there is no owner.
   details aren't written anywhere, write the reason and skip the link.
 - Before you reopen a decision, read what it links to.
 - Only write what you checked. Mark guesses as UNVERIFIED.
-- Update the "Last updated" line each time.
+- Update the "Last updated" line each time: the time, which session, and what
+  moved in a few words. It's one line, and it replaces the old text. Example:
+  `Last updated: 2026-12-22 15:10 (nowfile session), CI runs the e2e tests.`
 
 The nowfile hooks help with this. After a compact, the SessionStart line asks
 you to read NOW.md again without a report: do that, and keep updating it. At

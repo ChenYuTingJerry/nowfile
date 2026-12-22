@@ -89,6 +89,7 @@ class StopCheckTest(unittest.TestCase):
         self.assertEqual(answer["decision"], "block")
         self.assertIn("files changed after the last NOW.md update", answer["reason"])
         self.assertIn(os.path.realpath(self.now_path), answer["reason"])
+        self.assertIn("the time, the session and what moved", answer["reason"])
         self.assertNotIn("systemMessage", answer)
 
     def assertSilent(self, out):

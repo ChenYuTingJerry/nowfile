@@ -18,5 +18,7 @@ and replace the path.
 - Give each decision a short reason and a link to the exact file or section
   with the details (no link if there isn't one). Before you reopen a
   decision, read what it links to.
+- Set the "Last updated" line each time: the time, which session, and what
+  moved in a few words.
 - Only write what you checked. Mark guesses as UNVERIFIED.
 ```

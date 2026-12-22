@@ -67,6 +67,13 @@ class SessionStartTest(unittest.TestCase):
             "user runs /orient or asks where things stand.",
         )
 
+    def test_last_updated_keeps_what_moved(self):
+        self.write_now("Last updated: 2026-12-22 15:10 (ci session), v0.2.1 is out. "
+                       "Rewrite this file, never append.\n")
+        out = self.run_hook(self.now_path)
+        self.assertIn("(last updated 2026-12-22 15:10 (ci session), v0.2.1 is out). Load",
+                      out.stdout)
+
     def test_after_compact_it_asks_to_read_now_md_quietly(self):
         self.write_now("Last updated: 2026-12-17 13:20 (otel session)\n")
         out = self.run_hook(self.now_path, stdin=json.dumps({"source": "compact"}))

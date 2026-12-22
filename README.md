@@ -74,8 +74,10 @@ the end of the turn where the work happened.
   ADRs or design notes.
 - Read it right before you write, decide what to change, then rewrite it.
   Don't append: old state goes away; your backup or git history keeps it.
-- Under about 100 lines, with a "Last updated" line. If the new state
-  doesn't fit, ask the user what to finish or close first.
+- The "Last updated" line says when, which session, and what moved in a few
+  words. Your backup script can use it as the commit message.
+- Under about 100 lines. If the new state doesn't fit, ask the user what to
+  finish or close first.
 - Update it when the state changes, not only at the end of a session.
 - Any session may update it. Keep lines another session wrote, unless you
   checked they're done.
