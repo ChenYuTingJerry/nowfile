@@ -78,9 +78,12 @@ class EndToEndTest(unittest.TestCase):
                     "--allowedTools", *tools]
         out = subprocess.run(cmd, cwd=self.proj, stdin=subprocess.DEVNULL,
                              capture_output=True, text=True, timeout=300)
-        self.assertEqual(out.returncode, 0, out.stderr[-2000:])
-        events = [json.loads(line) for line in out.stdout.splitlines() if line.strip()]
-        result = next(e for e in events if e.get("type") == "result")
+        events = [json.loads(line) for line in out.stdout.splitlines()
+                  if line.startswith("{")]
+        result = next((e for e in events if e.get("type") == "result"), {})
+        # Claude Code reports errors such as a failed login in the result, not on stderr.
+        self.assertEqual(out.returncode, 0,
+                         f"claude failed: {result.get('result')} {out.stderr[-2000:]}")
         self.session_ids.append(result.get("session_id"))
         self.skills = next(e for e in events if e.get("subtype") == "init").get("skills", [])
         hooks = {}
