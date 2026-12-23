@@ -126,8 +126,8 @@ Pass the full path to `install.sh --hooks`. More in
 
 Early. Claude Code only. Tested in real sessions on two projects, and set
 up on three more, all on macOS. Not supported yet: other tools (Codex, Grok
-Build and others that read `~/.agents/skills`). Not tested yet: Linux,
-Windows.
+Build and others that read `~/.agents/skills`). On Linux, only the automated
+tests run, in GitHub Actions. Not tested yet: Windows.
 
 Both hooks have unit tests. Run them from the repo root:
 
