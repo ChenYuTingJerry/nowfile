@@ -142,6 +142,25 @@ class EndToEndTest(unittest.TestCase):
         self.assertGreater(os.path.getmtime(self.now_path), OLD,
                            "Claude got the request but didn't update NOW.md")
 
+    def test_stop_leaves_unrelated_now_md_alone(self):
+        now = ("# NOW: e2e\n\nLast updated: 2026-01-01 00:00 (e2e test).\n\n"
+               "## Next step\n\n1. Wait for the design review of the billing API.\n")
+        # Two tries: Haiku added a needless note in 1 of 20 runs (2026-12-28).
+        for _ in range(2):
+            with open(self.now_path, "w") as f:
+                f.write(now)
+            os.utime(self.now_path, (OLD, OLD))
+            _, hooks = self.claude(
+                "Use the Write tool to create hello.txt with the text hi. Then reply with just: done",
+                tools=("Write", "Edit", "Read"))
+            self.assertEqual(len(hooks.get("Stop", [])), 2, "the Stop hook didn't ask")
+            with open(self.now_path) as f:
+                after = f.read()
+            if after == now:
+                return
+            os.remove(os.path.join(self.proj, "hello.txt"))
+        self.assertEqual(after, now, "Claude changed NOW.md twice, but nothing in it moved")
+
     def test_orient_reports_now_md_and_leaves_it_alone(self):
         shutil.copytree(os.path.join(REPO, "skills", "orient"),
                         os.path.join(self.proj, ".claude", "skills", "orient"))

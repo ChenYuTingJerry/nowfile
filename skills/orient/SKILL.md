@@ -76,5 +76,6 @@ session. Other sessions may update it too: there is no owner.
 
 The nowfile hooks help with this. After a compact, the SessionStart line asks
 you to read NOW.md again without a report: do that, and keep updating it. At
-the end of a turn with work in it, the Stop hook may ask you to update
-NOW.md: do it if the state moved, otherwise leave the file and stop.
+the end of a turn with work in it, the Stop hook may ask you to check
+NOW.md: read it first, even after a small edit, then update it if anything in
+it needs to change. Otherwise leave the file and stop.

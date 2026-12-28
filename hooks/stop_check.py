@@ -10,8 +10,10 @@ commands (sed -i, heredocs) aren't seen.
 
 When the latest work is newer than NOW.md, the hook returns
 {"decision": "block", "reason": ...}. Claude Code then shows the reason to
-Claude, which gets one more step to update NOW.md (or to leave it, if the
-state didn't move) before the turn ends. It asks only once per new work:
+Claude, which gets one more step to read NOW.md and update it (or leave it, if
+nothing in it needs to change) before the turn ends. The text says to read it first,
+because Sonnet judged small edits without opening it and missed that they
+finished a listed step. It asks only once per new work:
   - not again for the same work (the time is saved in the session state),
   - not while Claude is already in that extra step (stop_hook_active),
   - not when NOW.md doesn't exist yet (/orient creates it).
@@ -141,13 +143,14 @@ def main():
         "decision": "block",
         "reason": (
             f"nowfile: files changed after the last NOW.md update ({now_path}). "
-            "If the state moved (a decision, a finished step, a new blocker or "
-            "next step), update NOW.md now: read it again first, keep lines another "
+            "Read NOW.md now, before you decide, and compare it with what you did in "
+            "this session. If a line is out of date or the state moved (a decision, a "
+            "finished step, a new blocker or next step), update it: keep lines another "
             "session wrote unless you checked they're done, rewrite it under about 100 "
             "lines (if it doesn't fit, ask the user what to close first), give each new "
             "decision a short reason and a link to the details if there are any, and set "
             "\"Last updated\" to the time, the session and what moved in a few words. "
-            "If the state didn't move, "
+            "If nothing in it needs to change, "
             "leave NOW.md as it is and end your turn without comment."
         ),
     }))

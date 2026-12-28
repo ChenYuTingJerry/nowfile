@@ -23,7 +23,7 @@ the next shift.
 | `skills/orient/NOW.template.md` | the file format: current task, next step, waiting on you, decided, loose ends, where things are |
 | `skills/orient/` | `/orient`: find NOW.md, check it against the repo, report in 8 bullets or less, then keep NOW.md updated for the rest of the session |
 | `hooks/session_start.py` | SessionStart: puts one line into Claude's context that points at NOW.md (not the whole file). After a compact, it asks Claude to read NOW.md quietly and keep working |
-| `hooks/stop_check.py` | Stop: if files changed after the last NOW.md update, asks Claude to update NOW.md before the turn ends. Once per new work |
+| `hooks/stop_check.py` | Stop: if files changed after the last NOW.md update, asks Claude to read NOW.md and update it if needed before the turn ends. Once per new work |
 | `rules/now-rule.md` | optional: the same update rule for CLAUDE.md / AGENTS.md, for sessions that skip `/orient` |
 | `tools/add_hooks.py` | adds the hooks to a project's `.claude/settings.local.json` (used by `install.sh --hooks`) |
 | `DATA_CONTRACT.md` | what belongs to this repo and what belongs to you |
@@ -136,9 +136,10 @@ python3 -m unittest discover -s tests -v
 ```
 
 End-to-end tests check that Claude Code itself runs both hooks, that the
-SessionStart line reaches Claude, and that `/orient` reports NOW.md without
-changing it. They're opt-in, because they need the `claude` CLI, your login
-and a few cents of tokens per run:
+SessionStart line reaches Claude, that Claude updates NOW.md only when it
+should, and that `/orient` reports NOW.md without changing it. They're opt-in,
+because they need the `claude` CLI, your login and a few cents of tokens per
+run:
 
 ```bash
 NOWFILE_E2E=1 python3 -m unittest tests.test_e2e -v

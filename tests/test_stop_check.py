@@ -90,6 +90,8 @@ class StopCheckTest(unittest.TestCase):
         self.assertIn("files changed after the last NOW.md update", answer["reason"])
         self.assertIn(os.path.realpath(self.now_path), answer["reason"])
         self.assertIn("the time, the session and what moved", answer["reason"])
+        # Without this, Sonnet judged small edits without opening NOW.md.
+        self.assertIn("Read NOW.md now, before you decide", answer["reason"])
         self.assertNotIn("systemMessage", answer)
 
     def assertSilent(self, out):
