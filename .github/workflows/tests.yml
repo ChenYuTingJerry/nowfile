@@ -3,8 +3,11 @@ name: tests
 on:
   push:
     branches: [main]
+    tags: ["v*"]
   pull_request:
-  workflow_dispatch:
+  schedule:
+    - cron: "17 1 * * 1"  # Mondays 01:17 UTC
+  workflow_dispatch:  # run this by hand before a release
 
 permissions:
   contents: read
@@ -27,8 +30,14 @@ jobs:
   # Real Claude Code runs the hooks and /orient. Needs one repo secret:
   # CLAUDE_CODE_OAUTH_TOKEN (from `claude setup-token`) or ANTHROPIC_API_KEY.
   # GitHub gives no secrets to pull requests from forks, so they skip this.
+  # Pushes and pull requests use Haiku only (cheap). The weekly, release-tag
+  # and manual runs add Sonnet: it once skipped NOW.md where Haiku didn't.
   e2e:
     needs: unit
+    strategy:
+      fail-fast: false
+      matrix:
+        model: ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || github.ref_type == 'tag') && '["haiku", "sonnet"]' || '["haiku"]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -56,6 +65,7 @@ jobs:
         if: env.HAS_LOGIN == 'true'
         env:
           NOWFILE_E2E: "1"
+          NOWFILE_E2E_MODEL: ${{ matrix.model }}
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |

@@ -26,6 +26,7 @@ the next shift.
 | `hooks/stop_check.py` | Stop: if files changed after the last NOW.md update, asks Claude to read NOW.md and update it if needed before the turn ends. Once per new work |
 | `rules/now-rule.md` | optional: the same update rule for CLAUDE.md / AGENTS.md, for sessions that skip `/orient` |
 | `tools/add_hooks.py` | adds the hooks to a project's `.claude/settings.local.json` (used by `install.sh --hooks`) |
+| `tools/release.py`, `.claude/skills/release/` | for this repo only: `/release` checks, drafts and publishes a new version. You don't need it to use nowfile |
 | `DATA_CONTRACT.md` | what belongs to this repo and what belongs to you |
 | `tests/` | unit tests for the hooks, plus opt-in end-to-end tests with real Claude Code (Python's built-in `unittest`, nothing to install) |
 
@@ -139,16 +140,18 @@ End-to-end tests check that Claude Code itself runs both hooks, that the
 SessionStart line reaches Claude, that Claude updates NOW.md only when it
 should, and that `/orient` reports NOW.md without changing it. They're opt-in,
 because they need the `claude` CLI, your login and a few cents of tokens per
-run:
+run with Haiku (set `NOWFILE_E2E_MODEL=sonnet` for Sonnet, which costs more):
 
 ```bash
 NOWFILE_E2E=1 python3 -m unittest tests.test_e2e -v
 ```
 
 GitHub Actions runs both on every push to `main` and every pull request
-(`.github/workflows/tests.yml`). The end-to-end job needs a repo secret,
-`CLAUDE_CODE_OAUTH_TOKEN` (from `claude setup-token`) or `ANTHROPIC_API_KEY`.
-Without one, as in pull requests from forks, it's skipped with a warning.
+(`.github/workflows/tests.yml`), with Haiku. Every Monday, and on every `v*`
+tag, it also runs the end-to-end tests with Sonnet. A release needs that run
+too: `tools/release.py` won't publish without it. The end-to-end job needs a
+repo secret, `CLAUDE_CODE_OAUTH_TOKEN` (from `claude setup-token`) or
+`ANTHROPIC_API_KEY`. Without one, as in pull requests from forks, it's skipped with a warning.
 
 The Stop hook only sees edits made with the Edit, Write,
 MultiEdit and NotebookEdit tools, plus new commits. A file changed by a shell
