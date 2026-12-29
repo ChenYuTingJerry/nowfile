@@ -5,7 +5,7 @@ Usage (in a hook config):  python3 session_start.py /path/to/NOW.md
 
 The line goes into Claude's context, not onto the user's screen. What it
 asks for depends on how the session started (the "source" field):
-  - startup, resume, clear: load NOW.md only when the user runs /orient
+  - startup, resume, clear: load NOW.md only when the user runs /where-we-left-off
     or asks where things stand, so quick questions stay quick.
   - compact: the session was mid-task, so read NOW.md now, quietly (no
     report, no question), and keep working.
@@ -86,9 +86,9 @@ def main():
     if not os.path.isfile(now_path):
         template = os.path.normpath(os.path.join(
             os.path.dirname(os.path.abspath(__file__)),
-            "..", "skills", "orient", "NOW.template.md"))
+            "..", "skills", "where-we-left-off", "NOW.template.md"))
         print(
-            f"nowfile: NOW.md not found at {now_path}. Run /orient to create it "
+            f"nowfile: NOW.md not found at {now_path}. Run /where-we-left-off to create it "
             f"from the template at {template}."
         )
         return
@@ -103,7 +103,7 @@ def main():
     print(
         f"nowfile: current state for this project is in {now_path} "
         f"(last updated {last_updated(now_path)}). Load it only when the user "
-        f"runs /orient or asks where things stand."
+        f"runs /where-we-left-off or asks where things stand."
     )
 
 

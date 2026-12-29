@@ -20,11 +20,11 @@ the next shift.
 
 | path | what it does |
 |---|---|
-| `skills/orient/NOW.template.md` | the file format: current task, next step, waiting on you, decided, loose ends, where things are |
-| `skills/orient/` | `/orient`: find NOW.md, check it against the repo, report in 8 bullets or less, then keep NOW.md updated for the rest of the session |
+| `skills/where-we-left-off/NOW.template.md` | the file format: current task, next step, waiting on you, decided, loose ends, where things are |
+| `skills/where-we-left-off/` | `/where-we-left-off`: find NOW.md, check it against the repo, report in 8 bullets or less, then keep NOW.md updated for the rest of the session |
 | `hooks/session_start.py` | SessionStart: puts one line into Claude's context that points at NOW.md (not the whole file). After a compact, it asks Claude to read NOW.md quietly and keep working |
 | `hooks/stop_check.py` | Stop: if files changed after the last NOW.md update, asks Claude to read NOW.md and update it if needed before the turn ends. Once per new work |
-| `rules/now-rule.md` | optional: the same update rule for CLAUDE.md / AGENTS.md, for sessions that skip `/orient` |
+| `rules/now-rule.md` | optional: the same update rule for CLAUDE.md / AGENTS.md, for sessions that skip `/where-we-left-off` |
 | `tools/add_hooks.py` | adds the hooks to a project's `.claude/settings.local.json` (used by `install.sh --hooks`) |
 | `tools/release.py`, `.claude/skills/release/` | for this repo only: `/release` checks, drafts and publishes a new version. You don't need it to use nowfile |
 | `DATA_CONTRACT.md` | what belongs to this repo and what belongs to you |
@@ -40,7 +40,7 @@ flowchart TD
     H["SessionStart hook<br/>adds one line for Claude"] --> K{"After compact?"}
     K -- yes --> Q["Claude reads NOW.md<br/>quietly, keeps working"]
     Q --> W
-    K -- no --> O["You run /orient"]
+    K -- no --> O["You run /where-we-left-off"]
     O --> F{"NOW.md exists?"}
     F -- yes --> R["Read it and check it<br/>against the repo"]
     R --> P["Report in 8 bullets<br/>or less"]
@@ -56,16 +56,17 @@ flowchart TD
     N -. next session .-> A
 ```
 
-You don't see the SessionStart line: it goes only into Claude's context.
-After a new session or `/clear`, Claude waits for you, so quick questions
-stay quick. Run `/orient` when you want the state loaded. After a compact,
-you were mid-task, so Claude reads NOW.md by itself, without a report.
+You don't see the SessionStart line: it goes only into Claude's context. After
+a new session or `/clear`, Claude waits for you, so quick questions stay
+quick. Run `/where-we-left-off` when you want the state loaded. After a
+compact, you were mid-task, so Claude reads NOW.md by itself, without a
+report.
 
-`/orient` reads, checks and reports, and it doesn't write a first version
-on a guess. For a new project, ask the session to check the project and
-fill NOW.md in. After you say go ahead, the session keeps NOW.md updated
-whenever the state changes. If it forgets, the Stop hook asks it once, at
-the end of the turn where the work happened.
+`/where-we-left-off` reads, checks and reports, and it doesn't write a first
+version on a guess. For a new project, ask the session to check the project
+and fill NOW.md in. After you say go ahead, the session keeps NOW.md updated
+whenever the state changes. If it forgets, the Stop hook asks it once, at the
+end of the turn where the work happened.
 
 ## Rules of NOW.md
 
@@ -92,24 +93,25 @@ git clone https://github.com/ChenYuTingJerry/nowfile ~/Project/nowfile
 ~/Project/nowfile/install.sh --hooks /full/path/to/NOW.md /path/to/your/project
 ```
 
-This links `skills/orient` into `~/.claude/skills/` and adds the two hooks
-to the project's `.claude/settings.local.json`. It makes a backup first
-(in `~/.cache/nowfile/backups/`), keeps your other settings, and running it
-again only updates the path. Run the second line once per project. To paste
-the config yourself instead, leave out the project folder: then it only
-prints it.
+This links `skills/where-we-left-off` into `~/.claude/skills/` and adds the
+two hooks to the project's `.claude/settings.local.json`. It makes a backup
+first (in `~/.cache/nowfile/backups/`), keeps your other settings, and running
+it again only updates the path. Run the second line once per project. To paste
+the config yourself instead, leave out the project folder: then it only prints
+it.
 
-Then open a new session and run `/orient`: it offers to create NOW.md from
-`skills/orient/NOW.template.md`. You don't need to add anything to CLAUDE.md, because
-`/orient` brings the update rule with it. If you often skip `/orient`, add
-the rule from `rules/now-rule.md` to the project's CLAUDE.md as well.
+Then open a new session and run `/where-we-left-off`: it offers to create
+NOW.md from `skills/where-we-left-off/NOW.template.md`. You don't need to add
+anything to CLAUDE.md, because `/where-we-left-off` brings the update rule
+with it. If you often skip `/where-we-left-off`, add the rule from
+`rules/now-rule.md` to the project's CLAUDE.md as well.
 
 ## Where to keep NOW.md
 
 nowfile doesn't care where NOW.md lives. The hooks take its path as an
-argument, and `/orient` looks in this order: a path you give it, the hook
-line, a path named in CLAUDE.md or AGENTS.md, then `./NOW.md`. Pick one
-place per project:
+argument, and `/where-we-left-off` looks in this order: a path you give it,
+the hook line, a path named in CLAUDE.md or AGENTS.md, then `./NOW.md`. Pick
+one place per project:
 
 | where | good for | watch out |
 |---|---|---|
@@ -118,9 +120,9 @@ place per project:
 | a private repo, for example `~/notes/<project>/NOW.md` | public repos and many projects: one place, backed up | you commit and push it yourself; nowfile has no sync tool |
 | any synced folder, for example `~/Dropbox/nowfile/<project>/NOW.md`, or S3 mounted or synced with rclone | no git: your own tool does the backup | it must be a local file path, so S3 without a mount or sync won't work; two computers editing at once can conflict |
 
-With `./NOW.md`, `/orient` finds the file even without the hooks, but you'd
-lose the Stop hook and the after-compact reload, so set them up anyway.
-Pass the full path to `install.sh --hooks`. More in
+With `./NOW.md`, `/where-we-left-off` finds the file even without the hooks,
+but you'd lose the Stop hook and the after-compact reload, so set them up
+anyway. Pass the full path to `install.sh --hooks`. More in
 `DATA_CONTRACT.md`.
 
 ## Status
@@ -138,9 +140,10 @@ python3 -m unittest discover -s tests -v
 
 End-to-end tests check that Claude Code itself runs both hooks, that the
 SessionStart line reaches Claude, that Claude updates NOW.md only when it
-should, and that `/orient` reports NOW.md without changing it. They're opt-in,
-because they need the `claude` CLI, your login and a few cents of tokens per
-run with Haiku (set `NOWFILE_E2E_MODEL=sonnet` for Sonnet, which costs more):
+should, and that `/where-we-left-off` reports NOW.md without changing it.
+They're opt-in, because they need the `claude` CLI, your login and a few cents
+of tokens per run with Haiku (set `NOWFILE_E2E_MODEL=sonnet` for Sonnet, which
+costs more):
 
 ```bash
 NOWFILE_E2E=1 python3 -m unittest tests.test_e2e -v

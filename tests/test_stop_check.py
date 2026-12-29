@@ -168,7 +168,7 @@ class StopCheckTest(unittest.TestCase):
         self.assertSilent(self.run_hook())
 
     def test_missing_now_md_is_silent(self):
-        # No NOW.md yet: /orient creates it, so the hook doesn't nag.
+        # No NOW.md yet: /where-we-left-off creates it, so the hook doesn't nag.
         self.tool_use(T0)
         self.assertSilent(self.run_hook())
 

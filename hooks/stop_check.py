@@ -16,7 +16,7 @@ because Sonnet judged small edits without opening it and missed that they
 finished a listed step. It asks only once per new work:
   - not again for the same work (the time is saved in the session state),
   - not while Claude is already in that extra step (stop_hook_active),
-  - not when NOW.md doesn't exist yet (/orient creates it).
+  - not when NOW.md doesn't exist yet (/where-we-left-off creates it).
 Every error ends in exit 0 with no output: a reminder must never break a
 session.
 """
@@ -119,7 +119,7 @@ def main():
     if data.get("stop_hook_active"):
         return  # Claude is already in the extra step we asked for
     if not os.path.isfile(now_path):
-        return  # no NOW.md yet: /orient offers to create it
+        return  # no NOW.md yet: /where-we-left-off offers to create it
     cwd = data.get("cwd") or os.getcwd()
     session_id = data.get("session_id") or ""
     state = load_state(session_id) if session_id else {}

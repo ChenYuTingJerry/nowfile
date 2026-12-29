@@ -28,7 +28,7 @@ only when you run a command that asks for it:
   Without `<project>`, it only prints the config for you to paste.
 
 The hooks never write NOW.md themselves. Claude writes it, in your session,
-when `/orient` or the Stop hook asks it to.
+when `/where-we-left-off` or the Stop hook asks it to.
 
 ## Where to keep the user layer
 

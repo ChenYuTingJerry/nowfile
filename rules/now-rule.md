@@ -7,7 +7,7 @@ and replace the path.
 ## Current state: NOW.md
 
 - The current state of this project is in `<path to NOW.md>`. Read it first
-  (or run /orient) before you plan anything.
+  (or run /where-we-left-off) before you plan anything.
 - Update it as soon as the state changes: a decision, a finished step, a new
   blocker, a new next step. Don't wait for the end of the session.
 - Read it right before you write: other sessions may have changed it. Keep

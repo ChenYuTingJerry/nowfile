@@ -7,13 +7,22 @@
 #                                                  first, other settings kept)
 #   ./install.sh --hooks <NOW.md path>             only print the hook config
 #
-# It changes nothing else. Remove with: rm ~/.claude/skills/orient
+# It also removes the link of a skill this repo renamed (/orient, before v0.4.0).
+# It changes nothing else. Remove with: rm ~/.claude/skills/where-we-left-off
 
 set -eu
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 SKILLS_DIR="$HOME/.claude/skills"
 
 mkdir -p "$SKILLS_DIR"
+
+# Only our own old link, never a folder or a link that points somewhere else.
+old="$SKILLS_DIR/orient"
+if [ -L "$old" ] && [ "$(readlink "$old")" = "$ROOT/skills/orient" ]; then
+  rm "$old"
+  echo "removed $old (the skill is now /where-we-left-off)"
+fi
+
 for skill in "$ROOT"/skills/*/; do
   name=$(basename "$skill")
   target="$SKILLS_DIR/$name"

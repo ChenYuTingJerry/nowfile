@@ -1,8 +1,8 @@
-"""End-to-end tests: real Claude Code runs the real hooks and the /orient skill.
+"""End-to-end tests: real Claude Code runs the real hooks and the /where-we-left-off skill.
 
 The unit tests prove the hook scripts work. These prove that Claude Code
 calls them, that the SessionStart line reaches Claude's context, and that
-/orient finds NOW.md through that line and reports it.
+/where-we-left-off finds NOW.md through that line and reports it.
 
 They are opt-in, because they need the `claude` CLI, your login, and a few
 cents of tokens per full run with Haiku. Run them with:
@@ -17,7 +17,7 @@ How it works: each test makes a temp project, lets tools/add_hooks.py (what
 with both hooks wired to a temp NOW.md, then runs `claude -p` there with
 `--include-hook-events`, so Claude Code itself reports every hook it ran.
 `--setting-sources local` loads only that file, so your own user and project
-hooks don't run. The /orient test adds `project`, to load a copy of the skill
+hooks don't run. The /where-we-left-off test adds `project`, to load a copy of the skill
 from the temp project instead of the one you installed. Each run leaves a transcript under ~/.claude/projects/ and a
 state file under ~/.cache/nowfile/sessions/; the test deletes both.
 """
@@ -31,7 +31,7 @@ import tempfile
 import unittest
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TEMPLATE = os.path.join(REPO, "skills", "orient", "NOW.template.md")
+TEMPLATE = os.path.join(REPO, "skills", "where-we-left-off", "NOW.template.md")
 MODEL = os.environ.get("NOWFILE_E2E_MODEL", "haiku")
 OLD = 1767225600  # 2026-01-01 00:00 UTC: NOW.md is older than any edit in the test
 
@@ -110,7 +110,7 @@ class EndToEndTest(unittest.TestCase):
             line.strip(),
             f"nowfile: current state for this project is in {self.now_path} "
             "(last updated 2026-01-01 00:00 (e2e test)). Load it only when the user "
-            "runs /orient or asks where things stand.")
+            "runs /where-we-left-off or asks where things stand.")
         self.assertIn(f"nowfile: current state for this project is in {self.now_path}", answer)
         # Pure Q&A: the Stop hook runs but has nothing to say.
         self.assertEqual(self.only(hooks, "Stop"), "")
@@ -161,9 +161,9 @@ class EndToEndTest(unittest.TestCase):
             os.remove(os.path.join(self.proj, "hello.txt"))
         self.assertEqual(after, now, "Claude changed NOW.md twice, but nothing in it moved")
 
-    def test_orient_reports_now_md_and_leaves_it_alone(self):
-        shutil.copytree(os.path.join(REPO, "skills", "orient"),
-                        os.path.join(self.proj, ".claude", "skills", "orient"))
+    def test_skill_reports_now_md_and_leaves_it_alone(self):
+        shutil.copytree(os.path.join(REPO, "skills", "where-we-left-off"),
+                        os.path.join(self.proj, ".claude", "skills", "where-we-left-off"))
         # Made-up words, so they can only come from NOW.md. It sits outside the
         # project, so only the hook line can lead Claude to it.
         now = ("# NOW: e2e\n\nLast updated: 2026-01-01 00:00 (e2e test).\n\n"
@@ -171,17 +171,17 @@ class EndToEndTest(unittest.TestCase):
                "## Next step\n\n1. Create plan.txt with the text QUOKKA-7.\n")
         with open(self.now_path, "w") as f:
             f.write(now)
-        answer, _ = self.claude("/orient", tools=("Read", "Write", "Edit"),
+        answer, _ = self.claude("/where-we-left-off", tools=("Read", "Write", "Edit"),
                                 sources="project,local")
         # Without the skill, the hook line alone can still lead to a good answer.
-        self.assertIn("orient", self.skills, "Claude Code didn't load the skill")
+        self.assertIn("where-we-left-off", self.skills, "Claude Code didn't load the skill")
         self.assertIn("ZEBRA-42", answer, "the report misses the current task")
         self.assertIn("QUOKKA-7", answer, "the report misses the next step")
         # SKILL.md: don't start any work, don't fix NOW.md yet.
         self.assertFalse(os.path.exists(os.path.join(self.proj, "plan.txt")),
-                         "/orient started the next step without asking")
+                         "/where-we-left-off started the next step without asking")
         with open(self.now_path) as f:
-            self.assertEqual(f.read(), now, "/orient changed NOW.md without asking")
+            self.assertEqual(f.read(), now, "/where-we-left-off changed NOW.md without asking")
 
 
 if __name__ == "__main__":

@@ -193,8 +193,25 @@ class AddHooksTest(unittest.TestCase):
     def test_install_with_project_writes_the_file(self):
         out = self.run_install("--hooks", self.now_path, self.proj)
         self.assertEqual(out.returncode, 0, out.stderr)
-        self.assertTrue(os.path.islink(os.path.join(self.home, ".claude", "skills", "orient")))
+        self.assertTrue(os.path.islink(os.path.join(self.home, ".claude", "skills", "where-we-left-off")))
         self.assertEqual(self.commands("Stop"), [f'python3 "{STOP}" "{self.now_path}"'])
+
+    def old_link(self, target):
+        """Make ~/.claude/skills/orient, the skill's name before v0.4.0."""
+        link = os.path.join(self.home, ".claude", "skills", "orient")
+        os.makedirs(os.path.dirname(link), exist_ok=True)
+        os.symlink(target, link)
+        return link
+
+    def test_install_removes_our_old_skill_link(self):
+        link = self.old_link(os.path.join(os.path.dirname(INSTALL), "skills", "orient"))
+        self.assertEqual(self.run_install().returncode, 0)
+        self.assertFalse(os.path.lexists(link))
+
+    def test_install_keeps_someone_elses_orient(self):
+        link = self.old_link(os.path.join(self.home, "my-orient"))
+        self.assertEqual(self.run_install().returncode, 0)
+        self.assertTrue(os.path.lexists(link))
 
     def test_install_without_project_only_prints(self):
         out = self.run_install("--hooks", self.now_path)

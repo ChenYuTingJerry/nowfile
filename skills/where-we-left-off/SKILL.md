@@ -1,8 +1,8 @@
 ---
-name: orient
-description: Load the project's current state from its NOW.md and report it in a few bullets, checked against the repo. Use when the user runs /orient or asks where things stand ("where are we?", "what's next?"). Don't run it on your own at the start of a session or after /clear. After a compaction, read NOW.md quietly instead of running this.
+name: where-we-left-off
+description: Load the project's current state from its NOW.md and report it in a few bullets, checked against the repo. Use when the user runs /where-we-left-off or asks where things stand ("where did we leave off?", "where are we?", "what's next?"). Don't run it on your own at the start of a session or after /clear. After a compaction, read NOW.md quietly instead of running this.
 ---
-# Orient: get back on track from NOW.md
+# Where we left off: get back on track from NOW.md
 
 NOW.md is a short file that says where the work stands: the current task,
 the next step, what waits on the user, and pointers to details. Your job is

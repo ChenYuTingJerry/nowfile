@@ -17,7 +17,7 @@ import unittest
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HOOK = os.path.join(REPO, "hooks", "session_start.py")
-TEMPLATE = os.path.join(REPO, "skills", "orient", "NOW.template.md")
+TEMPLATE = os.path.join(REPO, "skills", "where-we-left-off", "NOW.template.md")
 
 
 class SessionStartTest(unittest.TestCase):
@@ -64,7 +64,7 @@ class SessionStartTest(unittest.TestCase):
             out.stdout.strip(),
             f"nowfile: current state for this project is in {self.now_path} "
             "(last updated 2026-12-17 13:20 (otel session)). Load it only when the "
-            "user runs /orient or asks where things stand.",
+            "user runs /where-we-left-off or asks where things stand.",
         )
 
     def test_last_updated_keeps_what_moved(self):
@@ -91,7 +91,7 @@ class SessionStartTest(unittest.TestCase):
         for source in ("clear", "resume", "startup"):
             with self.subTest(source=source):
                 out = self.run_hook(self.now_path, stdin=json.dumps({"source": source}))
-                self.assertIn("Load it only when the user runs /orient", out.stdout)
+                self.assertIn("Load it only when the user runs /where-we-left-off", out.stdout)
 
     def test_falls_back_to_file_time_without_last_updated_line(self):
         self.write_now("# NOW\n\nNo date line here.\n")
@@ -105,7 +105,7 @@ class SessionStartTest(unittest.TestCase):
         out = self.run_hook(self.now_path)
         self.assertEqual(out.returncode, 0)
         self.assertIn(f"NOW.md not found at {self.now_path}", out.stdout)
-        self.assertIn("Run /orient", out.stdout)
+        self.assertIn("Run /where-we-left-off", out.stdout)
         self.assertIn(f"from the template at {TEMPLATE}.", out.stdout)
 
     def test_template_path_it_prints_exists(self):

@@ -27,7 +27,7 @@ jobs:
           python-version: "3.12"
       - run: python3 -m unittest discover -s tests -v
 
-  # Real Claude Code runs the hooks and /orient. Needs one repo secret:
+  # Real Claude Code runs the hooks and /where-we-left-off. Needs one repo secret:
   # CLAUDE_CODE_OAUTH_TOKEN (from `claude setup-token`) or ANTHROPIC_API_KEY.
   # GitHub gives no secrets to pull requests from forks, so they skip this.
   # Pushes and pull requests use Haiku only (cheap). The weekly, release-tag

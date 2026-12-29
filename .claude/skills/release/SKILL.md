@@ -54,8 +54,8 @@ the last release first and keep its style: `gh release view`.
 
 - First line: the change, in one sentence.
 - `## What changed`: what the user notices, then why.
-- `## Upgrade`: the exact steps. Check whether an open session needs `/orient`
-  again, and whether `rules/now-rule.md` changed.
+- `## Upgrade`: the exact steps. Check whether an open session needs
+  `/where-we-left-off` again, and whether `rules/now-rule.md` changed.
 - `## Limits`: what doesn't work or wasn't tested. Don't leave it out.
 
 Only write what you checked. Give the number of runs with any test result. No
