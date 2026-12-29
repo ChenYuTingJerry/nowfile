@@ -25,8 +25,14 @@ fails, fix the cause or report it.
 
 ## 2. Suggest a version
 
-- Something new, or something works differently: the middle number (v0.3.0 to v0.4.0).
-- Only fixes or docs: the last number (v0.3.0 to v0.3.1).
+The question is: does Claude, a hook or the install behave differently after
+the update? Go by the diff, not by the commit type.
+
+- Yes: the middle number (v0.3.0 to v0.4.0). A bug fix counts too, and so does
+  new wording in the skill, a hook message, the template or the rule, if it's
+  meant to change what Claude does.
+- No: the last number (v0.3.0 to v0.3.1). For example docs, or a typo.
+- Not sure: the middle number.
 - v1.0.0 is the user's call. Don't suggest it unasked.
 
 If the user gave a version that doesn't fit, say why and ask.

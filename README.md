@@ -160,6 +160,16 @@ The Stop hook only sees edits made with the Edit, Write,
 MultiEdit and NotebookEdit tools, plus new commits. A file changed by a shell
 command (for example `sed -i`) doesn't count.
 
+### Version numbers
+
+- **Middle number** (v0.3.0 to v0.4.0): Claude, a hook or the install behaves
+  differently. This includes bug fixes, so read the release notes.
+- **Last number** (v0.3.0 to v0.3.1): nothing behaves differently, for example
+  only the docs changed.
+
+Before v1.0.0, the NOW.md format and the hooks can still change. Older releases
+didn't always follow this: v0.2.1 changed what Claude does.
+
 ## Not included on purpose
 
 - No database, no server, no vector search. Plain Markdown files.
