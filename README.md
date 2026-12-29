@@ -1,15 +1,26 @@
 # nowfile
 
-A small method for handing off work state between AI coding sessions.
+Come back to a project, ask "where did we leave off?", and keep working. You
+don't have to explain everything to Claude again.
 
 An AI session loses its working state on `/clear`, after compaction, in a
 new session, or on a new computer. Long-term memory doesn't fix that: it
 holds facts about you and the project, not "where are we right now".
-nowfile keeps that state in one short file per project, `NOW.md`, and adds
-two hooks and one skill around it.
 
-This is state handoff, not memory. It's like the note a person leaves for
-the next shift.
+With nowfile, **Claude writes that state down itself**, in one short file per
+project, `NOW.md`: what you're doing, the next step, and what waits on you.
+
+- **You decide, Claude tidies.** Claude updates the file while you work, and
+  shortens it when it gets long. It asks you only when there's a real choice,
+  such as which open item to close.
+- **You don't need another notebook.** NOW.md is a bookmark, not the book. It
+  links to what you already have: issues, commits, docs or your own notes.
+- **It stays out of the way.** A new session gets one line that says where the
+  file is. Claude doesn't read the file until you ask or there's work to write
+  down, so a quick question costs almost no extra tokens.
+
+It's like the note a person leaves for the next shift. Two hooks and one skill
+make it work.
 
 > **Supported: Claude Code only, for now.** The hooks use Claude Code's hook
 > format, and the install links the skill into `~/.claude/skills/`. NOW.md
