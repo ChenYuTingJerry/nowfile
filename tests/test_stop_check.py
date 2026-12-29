@@ -46,9 +46,11 @@ class StopCheckTest(unittest.TestCase):
 
     # --- helpers -------------------------------------------------------------
 
-    def write_now(self, mtime):
-        with open(self.now_path, "w") as f:
-            f.write("Last updated: 2026-12-17 12:00 (test)\n")
+    def write_now(self, mtime, size=0, fill="x"):
+        """size: total number of characters, filled up with `fill`."""
+        text = "Last updated: 2026-12-17 12:00 (test)\n"
+        with open(self.now_path, "w", encoding="utf-8") as f:
+            f.write(text + fill * (size - len(text)))
         os.utime(self.now_path, (mtime, mtime))
 
     def tool_use(self, at, name="Edit", path=None, sidechain=False, key="file_path"):
@@ -211,6 +213,93 @@ class StopCheckTest(unittest.TestCase):
         stdin = json.dumps({"session_id": "s1", "cwd": self.tmp,
                             "transcript_path": self.transcript, "stop_hook_active": True})
         self.assertSilent(self.run_hook(stdin=stdin))
+
+    # --- too long ------------------------------------------------------------
+
+    def backups(self):
+        folder = os.path.join(self.home, ".cache", "nowfile", "backups")
+        if not os.path.isdir(folder):
+            return []
+        return [os.path.join(folder, n) for n in os.listdir(folder)]
+
+    def assertAsksToShorten(self, out, size, behind):
+        self.assertEqual(out.returncode, 0)
+        answer = json.loads(out.stdout)
+        self.assertEqual(answer["decision"], "block")
+        self.assertIn(f"NOW.md is too long: {size} characters", answer["reason"])
+        # Without the amount, Haiku cut twice as much as it needed to.
+        self.assertIn(f"Cut about {size - 8000} characters", answer["reason"])
+        self.assertIn("Keep every open item", answer["reason"])
+        check = self.assertIn if behind else self.assertNotIn
+        check("files changed after the last NOW.md update", answer["reason"])
+        # "Leave it as it is" would go against the request to shorten it.
+        self.assertNotIn("leave NOW.md as it is", answer["reason"])
+
+    def test_9000_characters_is_fine(self):
+        # Three bytes each in UTF-8: the limit counts characters, not bytes.
+        self.write_now(T0, size=9000, fill="\u5b57")
+        self.tool_use(T0 - HOUR)
+        self.assertSilent(self.run_hook())
+        self.assertEqual(self.backups(), [])
+
+    def test_too_long_asks_even_when_up_to_date(self):
+        # Claude kept NOW.md updated during the work, but only added text.
+        self.write_now(T0, size=9001)
+        self.tool_use(T0 - HOUR)
+        self.assertAsksToShorten(self.run_hook(), 9001, behind=False)
+
+    def test_too_long_and_behind_asks_for_both_at_once(self):
+        self.write_now(T0 - HOUR, size=10000)
+        self.tool_use(T0)
+        self.assertAsksToShorten(self.run_hook(), 10000, behind=True)
+        self.assertSilent(self.run_hook())
+
+    def test_saves_a_copy_before_it_asks_to_shorten(self):
+        self.write_now(T0, size=10000)
+        self.tool_use(T0 - HOUR)
+        reason = json.loads(self.run_hook().stdout)["reason"]
+        [backup] = self.backups()
+        self.assertIn(backup, reason)
+        with open(backup) as saved, open(self.now_path) as now:
+            self.assertEqual(saved.read(), now.read())
+
+    def test_no_copy_no_request_to_shorten(self):
+        with open(os.path.join(self.home, ".cache", "nowfile", "backups"), "w"):
+            pass  # a file where the folder should be, so saving a copy fails
+        self.write_now(T0 - HOUR, size=10000)
+        self.tool_use(T0)
+        out = self.run_hook()
+        self.assertAsks(out)
+        self.assertNotIn("too long", out.stdout)
+
+    def test_too_long_without_work_is_silent(self):
+        self.write_now(T0, size=10000)
+        self.assertSilent(self.run_hook())
+
+    def test_asks_to_shorten_only_once_while_it_stays_long(self):
+        self.write_now(T0, size=10000)
+        self.tool_use(T0 - HOUR)
+        self.assertAsksToShorten(self.run_hook(), 10000, behind=False)
+        # Claude couldn't get it under the limit and asked the user. New work
+        # still gets the normal text, without the request to shorten.
+        self.tool_use(T0 + HOUR)
+        out = self.run_hook()
+        self.assertAsks(out)
+        self.assertNotIn("too long", out.stdout)
+
+    def test_asks_to_shorten_again_after_it_was_short(self):
+        self.write_now(T0, size=10000)
+        self.tool_use(T0 - HOUR)
+        self.assertAsksToShorten(self.run_hook(), 10000, behind=False)
+        self.write_now(T0, size=5000)
+        self.assertSilent(self.run_hook())
+        self.write_now(T0, size=9500)
+        self.assertAsksToShorten(self.run_hook(), 9500, behind=False)
+
+    def test_too_long_without_a_session_id_is_silent(self):
+        self.write_now(T0, size=10000)
+        self.tool_use(T0 - HOUR)
+        self.assertSilent(self.run_hook(session_id=""))
 
     # --- commits -------------------------------------------------------------
 

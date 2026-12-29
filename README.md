@@ -23,7 +23,7 @@ the next shift.
 | `skills/where-we-left-off/NOW.template.md` | the file format: current task, next step, waiting on you, decided, loose ends, where things are |
 | `skills/where-we-left-off/` | `/where-we-left-off`: find NOW.md, check it against the repo, report in 8 bullets or less, then keep NOW.md updated for the rest of the session |
 | `hooks/session_start.py` | SessionStart: puts one line into Claude's context that points at NOW.md (not the whole file). After a compact, it asks Claude to read NOW.md quietly and keep working |
-| `hooks/stop_check.py` | Stop: if files changed after the last NOW.md update, asks Claude to read NOW.md and update it if needed before the turn ends. Once per new work |
+| `hooks/stop_check.py` | Stop: if files changed after the last NOW.md update, asks Claude to read NOW.md and update it if needed before the turn ends. Once per new work. If NOW.md is over about 150 lines (9,000 characters), saves a copy and asks Claude to shorten it |
 | `rules/now-rule.md` | optional: the same update rule for CLAUDE.md / AGENTS.md, for sessions that skip `/where-we-left-off` |
 | `tools/add_hooks.py` | adds the hooks to a project's `.claude/settings.local.json` (used by `install.sh --hooks`) |
 | `tools/release.py`, `.claude/skills/release/` | for this repo only: `/release` checks, drafts and publishes a new version. You don't need it to use nowfile |
@@ -49,9 +49,9 @@ flowchart TD
     E --> Y["You ask the session to check<br/>the project and fill it in"]
     P --> W[You work]
     Y --> W
-    W --> S["Stop hook: NOW.md older<br/>than the changes?"]
+    W --> S["Stop hook: NOW.md older<br/>than the changes, or too long?"]
     S -- "no, or asked before" --> Z["Stays quiet"]
-    S -- "yes, once" --> U["Claude updates NOW.md"]
+    S -- "yes, once" --> U["Claude updates or<br/>shortens NOW.md"]
     U --> N["NOW.md, where you keep it<br/>repo, private repo<br/>or synced folder"]
     N -. next session .-> A
 ```
@@ -78,8 +78,13 @@ end of the turn where the work happened.
   Don't append: old state goes away; your backup or git history keeps it.
 - The "Last updated" line says when, which session, and what moved in a few
   words. Your backup script can use it as the commit message.
-- Under about 100 lines. If the new state doesn't fit, ask the user what to
-  finish or close first.
+- Under about 150 lines, and Claude keeps it there. The hook counts 9,000
+  characters, so joining lines doesn't help. Claude removes finished work and
+  history, and cuts settled decisions to one line with the reason. It keeps
+  every open item. If the file is still too long, it asks you which open item
+  to close.
+- Before Claude shortens it, the Stop hook saves the full old version in
+  `~/.cache/nowfile/backups/`. nowfile never deletes these copies.
 - Update it when the state changes, not only at the end of a session.
 - Any session may update it. Keep lines another session wrote, unless you
   checked they're done.
@@ -140,7 +145,8 @@ python3 -m unittest discover -s tests -v
 
 End-to-end tests check that Claude Code itself runs both hooks, that the
 SessionStart line reaches Claude, that Claude updates NOW.md only when it
-should, and that `/where-we-left-off` reports NOW.md without changing it.
+should, that it shortens a long NOW.md without losing open items, and that
+`/where-we-left-off` reports NOW.md without changing it.
 They're opt-in, because they need the `claude` CLI, your login and a few cents
 of tokens per run with Haiku (set `NOWFILE_E2E_MODEL=sonnet` for Sonnet, which
 costs more):
@@ -176,4 +182,5 @@ didn't always follow this: v0.2.1 changed what Claude does.
 - No automatic summary of the transcript. The session writes NOW.md
   itself, while it still knows what matters.
 - No hook stops your work. The Stop hook can ask Claude for one more step
-  to update NOW.md, once per new work, and never while NOW.md doesn't exist.
+  to update or shorten NOW.md, once per new work, and never while NOW.md
+  doesn't exist.

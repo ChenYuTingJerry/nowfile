@@ -13,7 +13,17 @@ When the latest work is newer than NOW.md, the hook returns
 Claude, which gets one more step to read NOW.md and update it (or leave it, if
 nothing in it needs to change) before the turn ends. The text says to read it first,
 because Sonnet judged small edits without opening it and missed that they
-finished a listed step. It asks only once per new work:
+finished a listed step.
+
+It also asks Claude to shorten a NOW.md that is over SIZE_LIMIT characters, in
+a session with work in it, even when NOW.md is newer than the work. Claude adds
+text but rarely removes it, and the user shouldn't have to tidy the file. The
+limit counts characters, not lines, because Haiku got under a line limit by
+joining lines. The hook saves a copy in BACKUP_DIR first, and doesn't ask if it
+can't. It asks this once per session, and again only if the file got under the
+limit and grew past it again.
+
+It asks only once per new work:
   - not again for the same work (the time is saved in the session state),
   - not while Claude is already in that extra step (stop_hook_active),
   - not when NOW.md doesn't exist yet (/where-we-left-off creates it).
@@ -23,12 +33,17 @@ session.
 
 import json
 import os
+import shutil
 import subprocess
 import sys
+import time
 from datetime import datetime
 
 STATE_DIR = os.path.expanduser("~/.cache/nowfile/sessions")
 EDIT_TOOLS = {"Edit", "Write", "MultiEdit", "NotebookEdit"}
+BACKUP_DIR = os.path.expanduser("~/.cache/nowfile/backups")
+SIZE_LIMIT = 9000  # characters, about 150 lines of 60
+ROOM = 1000  # cut this much below the limit, so the next few lines still fit
 
 
 def iso_to_epoch(ts):
@@ -87,6 +102,61 @@ def new_commit_time(cwd, start_head):
     return None
 
 
+def count_chars(path):
+    try:
+        with open(path, encoding="utf-8", errors="replace") as f:
+            return len(f.read())
+    except OSError:
+        return 0
+
+
+def save_backup(now_path):
+    """Copy NOW.md to BACKUP_DIR, so a wrong cut can be undone."""
+    project = os.path.basename(os.path.dirname(now_path)) or "project"
+    backup = os.path.join(
+        BACKUP_DIR, f"{project}-NOW.md.{time.strftime('%Y%m%d-%H%M%S')}")
+    try:
+        os.makedirs(BACKUP_DIR, exist_ok=True)
+        shutil.copy2(now_path, backup)
+        return backup
+    except OSError:
+        return None
+
+
+def update_text(now_path):
+    return (
+        f"nowfile: files changed after the last NOW.md update ({now_path}). "
+        "Read NOW.md now, before you decide, and compare it with what you did in "
+        "this session. If a line is out of date or the state moved (a decision, a "
+        "finished step, a new blocker or next step), update it: keep lines another "
+        "session wrote unless you checked they're done, rewrite it under about "
+        f"{SIZE_LIMIT} characters, give each new "
+        "decision a short reason and a link to the details if there are any, and set "
+        "\"Last updated\" to the time, the session and what moved in a few words. "
+    )
+
+
+def shorten_text(now_path, size, backup):
+    return (
+        f"nowfile: NOW.md is too long: {size} characters, and the limit is about "
+        f"{SIZE_LIMIT} ({now_path}). Tidying it is your job, not the user's, so "
+        f"read it and shorten it now. Cut about {size - SIZE_LIMIT + ROOM} characters, "
+        "and not much more than that. The full old version is saved in "
+        f"{backup}, so you can cut without fear of losing something. "
+        "Remove finished work and the history of how things got here. Cut each settled "
+        "decision to one line: what was decided, why in a few words, and its link. "
+        "Remove background that a link already covers or that no open item needs. "
+        "Keep every open item, next step and thing that waits on the user, each with "
+        "its dates, names, numbers, links and file paths; cut only the story around "
+        "them. Keep the list of where things are too. Joining lines doesn't help, "
+        "because the limit counts characters. Don't move text to another file. "
+        "If it's still too long after that, ask the user "
+        "one question: which open item to close. Tell the user in one line what you "
+        "removed and where the old version is, without a new size, because you can't "
+        "count it exactly. "
+    )
+
+
 def state_path(session_id):
     return os.path.join(STATE_DIR, f"{session_id}.json")
 
@@ -132,27 +202,33 @@ def main():
         return  # no work this session, nothing to say
     work_at = max(times)
 
-    if os.path.getmtime(now_path) >= work_at:
-        return  # NOW.md is newer than the work
-    if state.get("asked_for", 0) >= work_at:
-        return  # already asked about this work
-    if session_id:
+    # Behind: work is newer than NOW.md, and we haven't asked about it yet.
+    behind = os.path.getmtime(now_path) < work_at and state.get("asked_for", 0) < work_at
+    size = count_chars(now_path)
+    too_long = size > SIZE_LIMIT
+    # Without a session id we can't remember that we asked, so don't start.
+    shorten = too_long and session_id and not state.get("asked_to_shorten")
+    backup = save_backup(now_path) if shorten else None
+
+    before = dict(state)
+    if behind:
         state["asked_for"] = work_at
+    state["asked_to_shorten"] = too_long
+    if session_id and state != before:
         save_state(session_id, state)
+
+    if backup:
+        # Shortening rewrites the file anyway, so one text covers both.
+        reason = (update_text(now_path) if behind else "") + shorten_text(now_path, size, backup)
+    elif behind:
+        reason = update_text(now_path) + (
+            "If nothing in it needs to change, "
+            "leave NOW.md as it is and end your turn without comment.")
+    else:
+        return
     print(json.dumps({
         "decision": "block",
-        "reason": (
-            f"nowfile: files changed after the last NOW.md update ({now_path}). "
-            "Read NOW.md now, before you decide, and compare it with what you did in "
-            "this session. If a line is out of date or the state moved (a decision, a "
-            "finished step, a new blocker or next step), update it: keep lines another "
-            "session wrote unless you checked they're done, rewrite it under about 100 "
-            "lines (if it doesn't fit, ask the user what to close first), give each new "
-            "decision a short reason and a link to the details if there are any, and set "
-            "\"Last updated\" to the time, the session and what moved in a few words. "
-            "If nothing in it needs to change, "
-            "leave NOW.md as it is and end your turn without comment."
-        ),
+        "reason": reason.strip(),
     }))
 
 

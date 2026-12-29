@@ -6,8 +6,9 @@ Last updated: YYYY-MM-DD HH:MM (<which session or tool>), <what moved, in a few 
 Rules (delete this comment when you like):
 - Pointers, not copies. Link to issues, PRs, files and notes; don't paste them.
 - Rewrite, don't append. Old state goes away; your backup or git history keeps it.
-- Under about 100 lines. If it doesn't fit, ask the user what to finish or
-  close first, or move details into a linked file.
+- Under about 150 lines (9,000 characters). The session tidies it, not
+  the user: remove finished work, and cut settled decisions to one line. If it
+  still doesn't fit, ask the user which open item to close.
 - Any session may update it. Read it right before you write, and keep other
   sessions' lines unless they're done.
 - Update it when the state changes: a decision, a finished step, a new

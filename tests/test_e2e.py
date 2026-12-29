@@ -161,6 +161,47 @@ class EndToEndTest(unittest.TestCase):
             os.remove(os.path.join(self.proj, "hello.txt"))
         self.assertEqual(after, now, "Claude changed NOW.md twice, but nothing in it moved")
 
+    def test_stop_gets_a_long_now_md_shortened(self):
+        """Claude tidies the file itself, and keeps every open item."""
+        details = [f"Detail {i} of the queue choice: load test {i} passed at {i * 100} jobs a second."
+                   for i in range(1, 46)]
+        now = ("# NOW: e2e\n\nLast updated: 2026-01-01 00:00 (e2e test).\n\n"
+               "## Current task\n\nPaint the ZEBRA-42 fence.\n\n"
+               "## Done\n\n"
+               + "".join(f"- Finished: step {i} of the old import job (closed)\n" for i in range(1, 131))
+               + "\n## Next step\n\n1. Write the QUOKKA-7 plan.\n\n"
+               "## Waiting on the user\n\n- Pick the paint colour: LEMON-3 or navy.\n\n"
+               "## Decided\n\n"
+               "- Queue: Redis, because it was fast enough.\n"
+               + "".join(f"  - {d}\n" for d in details)
+               + "- Region: eu-west-1, because the WALRUS-9 contract needs it.\n\n"
+               "## Loose ends\n\n- The OTTER-5 alert fires twice, not fixed.\n")
+        self.assertGreater(len(now), 9000)
+        with open(self.now_path, "w") as f:
+            f.write(now)
+        os.utime(self.now_path, (OLD, OLD))
+        _, hooks = self.claude(
+            "Use the Write tool to create hello.txt with the text hi. Then reply with just: done",
+            tools=("Write", "Edit", "Read"))
+        # The hook names the copy after NOW.md's folder, here the temp folder.
+        copies = glob.glob(os.path.join(os.path.expanduser("~"), ".cache", "nowfile", "backups",
+                                        os.path.basename(self.tmp) + "-NOW.md.*"))
+        for c in copies:
+            self.addCleanup(os.remove, c)
+        stops = hooks.get("Stop", [])
+        self.assertEqual(len(stops), 2, "expected: ask once, then quiet in the extra step")
+        self.assertIn("NOW.md is too long", json.loads(stops[0]["output"])["reason"])
+        self.assertEqual(len(copies), 1, "the hook didn't save a copy")
+        with open(copies[0]) as f:
+            self.assertEqual(f.read(), now)
+        with open(self.now_path) as f:
+            after = f.read()
+        self.assertLessEqual(len(after), 9000, "Claude didn't shorten NOW.md")
+        for word, what in (("ZEBRA-42", "the current task"), ("QUOKKA-7", "the next step"),
+                           ("LEMON-3", "what waits on the user"), ("OTTER-5", "a loose end"),
+                           ("Redis", "a decision"), ("WALRUS-9", "the reason of a decision")):
+            self.assertIn(word, after, f"Claude removed {what}")
+
     def test_skill_reports_now_md_and_leaves_it_alone(self):
         shutil.copytree(os.path.join(REPO, "skills", "where-we-left-off"),
                         os.path.join(self.proj, ".claude", "skills", "where-we-left-off"))

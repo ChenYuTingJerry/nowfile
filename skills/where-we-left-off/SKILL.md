@@ -60,11 +60,16 @@ session. Other sessions may update it too: there is no owner.
 - Read it right before you write, then decide what to change. Keep lines
   another session wrote, unless you checked they're done or the user says
   to drop them. If those lines change what you're doing, tell the user.
-- Rewrite it, don't append. Keep it under about 100 lines. Use pointers to
-  issues, PRs and files, not copies.
-- If the new state doesn't fit, don't squeeze it in. Tell the user and ask
-  which items to finish or close first, or whether to move details into a
-  linked file.
+- Rewrite it, don't append. Keep it under about 150 lines (9,000
+  characters). Use pointers to issues, PRs and files, not copies.
+- Tidying NOW.md is your job: the user decides, but never has to clean up. If
+  it's too long, remove finished work and history, cut each settled decision to
+  one line (what, why in a few words, link), and remove background that a link
+  covers or no open item needs. Keep every open item, next step and thing that
+  waits on the user, with its dates, names, numbers, links and paths. Say in one
+  line what you removed.
+- If it still doesn't fit, don't squeeze it in. Ask the user one question:
+  which open item to close.
 - When you write down a decision, add the reason in a few words and a link
   to the exact file or section with the details, not a whole folder. If the
   details aren't written anywhere, write the reason and skip the link.
@@ -78,4 +83,5 @@ The nowfile hooks help with this. After a compact, the SessionStart line asks
 you to read NOW.md again without a report: do that, and keep updating it. At
 the end of a turn with work in it, the Stop hook may ask you to check
 NOW.md: read it first, even after a small edit, then update it if anything in
-it needs to change. Otherwise leave the file and stop.
+it needs to change. Otherwise leave the file and stop. It also asks you to
+shorten NOW.md when it's over 9,000 characters, and saves a copy first.
