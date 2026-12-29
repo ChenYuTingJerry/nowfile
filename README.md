@@ -19,8 +19,8 @@ project, `NOW.md`: what you're doing, the next step, and what waits on you.
   file is. Claude doesn't read the file until you ask or there's work to write
   down, so a quick question costs almost no extra tokens.
 
-It's like the note a person leaves for the next shift. Two hooks and one skill
-make it work.
+This is state handoff, not memory. It's like the note a person leaves for the
+next shift. Two hooks and one skill make it work.
 
 > **Supported: Claude Code only, for now.** The hooks use Claude Code's hook
 > format, and the install links the skill into `~/.claude/skills/`. NOW.md
@@ -34,7 +34,7 @@ make it work.
 | `skills/where-we-left-off/NOW.template.md` | the file format: current task, next step, waiting on you, decided, loose ends, where things are |
 | `skills/where-we-left-off/` | `/where-we-left-off`: find NOW.md, check it against the repo, report in 8 bullets or less, then keep NOW.md updated for the rest of the session |
 | `hooks/session_start.py` | SessionStart: puts one line into Claude's context that points at NOW.md (not the whole file). After a compact, it asks Claude to read NOW.md quietly and keep working |
-| `hooks/stop_check.py` | Stop: if files changed after the last NOW.md update, asks Claude to read NOW.md and update it if needed before the turn ends. Once per new work. If NOW.md is over about 150 lines (9,000 characters), saves a copy and asks Claude to shorten it |
+| `hooks/stop_check.py` | Stop: if files changed after the last NOW.md update, asks Claude to read NOW.md and update it if needed before the turn ends. Once per new work. If NOW.md is over about 150 lines (9,000 characters), also saves a copy and asks Claude to shorten it, usually once per session |
 | `rules/now-rule.md` | optional: the same update rule for CLAUDE.md / AGENTS.md, for sessions that skip `/where-we-left-off` |
 | `tools/add_hooks.py` | adds the hooks to a project's `.claude/settings.local.json` (used by `install.sh --hooks`) |
 | `tools/release.py`, `.claude/skills/release/` | for this repo only: `/release` checks, drafts and publishes a new version. You don't need it to use nowfile |
@@ -192,6 +192,7 @@ didn't always follow this: v0.2.1 changed what Claude does.
 - No database, no server, no vector search. Plain Markdown files.
 - No automatic summary of the transcript. The session writes NOW.md
   itself, while it still knows what matters.
-- No hook stops your work. The Stop hook can ask Claude for one more step
-  to update or shorten NOW.md, once per new work, and never while NOW.md
-  doesn't exist.
+- No hook stops your work. The Stop hook asks Claude, not you: once per new
+  work to update NOW.md, and at most once more to shorten it if it's too long.
+  It asks again to shorten only after the file was short and grew too long
+  again. It never asks while NOW.md doesn't exist.
